@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tagara — Tagihan tertagih otomatis lewat WhatsApp</title>
+<meta name="description" content="Tagara mengingatkan pelanggan Anda lewat WhatsApp secara otomatis, atas nama usaha Anda. Untuk UMKM, distributor, dan vendor di Indonesia.">
+<meta name="theme-color" content="#00a862">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: lugas dan hangat, seperti pemilik usaha bicara ke pemilik usaha.
+   IDEA: buku tagihan yang menagih sendiri — nota dengan cap status, pesan WA yang terkirim jam 08.00.
+   PICTURE: HP berisi daftar tagihan bercap TELAT/LUNAS, dengan gelembung WA yang keluar darinya.
+   COLOUR and TYPE: hijau #00a862 sebagai pita utama, tinta #0b0b10, putih; Space Grotesk + Inter.
+   LAYOUT: pita hijau pembuka penuh lebar, lalu alur 3 langkah, fitur, harga, tanya-jawab, kaki. */
+:root{--g:#00a862;--gd:#008a50;--ink:#0b0b10;--mute:#565c63;--line:#e3e7e5;--mist:#eafaf2;--bg:#ffffff;--red:#c2361b;--amber:#a86200}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Space Grotesk",Inter,sans-serif;text-wrap:balance;margin:0}
+a{color:var(--gd)}
+.wrap{max-width:1140px;margin:0 auto;padding:0 max(5vw,18px)}
+.band{padding:clamp(48px,7vw,96px) 0}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 22px;border-radius:14px;font-weight:600;text-decoration:none;font-size:17px}
+.btn.w{background:#fff;color:#006b3e}.btn.o{border:2px solid rgba(255,255,255,.7);color:#fff}.btn.g{background:var(--g);color:#fff}
+.btn:focus-visible{outline:3px solid #ffd54a;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--g);color:#fff}
+nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font:700 26px/1 "Space Grotesk",sans-serif;letter-spacing:-.5px}
+nav .links{display:flex;gap:18px;flex-wrap:wrap}nav .links a{color:#fff;text-decoration:none;font-weight:500;opacity:.92}
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:40px;align-items:center;padding:28px 0 72px}
+.hero h1{font-size:clamp(38px,5.6vw,58px);line-height:1.04;letter-spacing:-1.5px}
+.hero p{font-size:19px;max-width:520px;opacity:.95;margin:18px 0 26px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.small{font-size:14px;opacity:.9;margin-top:14px}
+.phone{justify-self:center;width:min(330px,88vw);background:#0b0b10;border-radius:42px;padding:12px;box-shadow:0 30px 60px rgba(0,0,0,.28);position:relative}
+.scr{background:#f4f6f5;border-radius:32px;overflow:hidden;color:var(--ink)}
+.scr .hd{background:var(--g);color:#fff;padding:18px 18px 16px}
+.scr .hd small{display:block;opacity:.9;font-size:12px}.scr .hd b{font:700 30px/1.1 "Space Grotesk",sans-serif}
+.tg{background:#fff;margin:10px;border-radius:14px;padding:11px 12px;border-left:5px solid var(--line);font-size:13px;display:grid;grid-template-columns:1fr auto;gap:2px 8px}
+.tg b{font-size:14px}.tg .a{font:700 14px "Space Grotesk",sans-serif;text-align:right}
+.tg.t{border-left-color:var(--red)}.tg.s{border-left-color:#e09a2b}.tg.l{border-left-color:var(--g);opacity:.8}
+.cap{display:inline-block;font-size:10px;font-weight:700;padding:1px 6px;border-radius:5px;border:1.5px solid currentColor;transform:rotate(-2deg);margin-left:4px}
+.c1{color:var(--red);background:#fdeee9}.c2{color:var(--amber);background:#fff4e0}.c3{color:var(--g);background:var(--mist)}
+.mute{color:var(--mute)}
+.bub{position:absolute;right:-26px;bottom:70px;width:220px;background:#fff;color:var(--ink);border-radius:16px 16px 4px 16px;padding:12px 14px;font-size:13px;line-height:1.45;box-shadow:0 14px 30px rgba(0,0,0,.2)}
+.bub i{display:block;font-style:normal;color:var(--mute);font-size:11px;margin-top:6px;text-align:right}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.bub{right:-6px}}
+@media(max-width:420px){.bub{position:static;width:auto;margin:12px 6px 4px}}
+</style>
+<header class="top">
+ <div class="wrap">
+  <nav aria-label="Menu utama">
+   <a class="brand" href="./"><svg width="38" height="38" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="26" fill="#fff"/><path d="M22 26 H72" stroke="#00A862" stroke-width="13" stroke-linecap="round" fill="none"/><path d="M47 26 V60" stroke="#00A862" stroke-width="13" stroke-linecap="round" fill="none"/><path d="M47 60 L58 72 L84 44" stroke="#00A862" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>tagara</a>
+   <div class="links"><a href="#cara">Cara kerja</a><a href="#harga">Harga</a><a href="#tanya">Tanya jawab</a><a href="app.html">Masuk</a></div>
+  </nav>
+  <div class="hero">
+   <div>
+    <h1>Tagihan tertagih otomatis lewat WhatsApp.</h1>
+    <p>Catat tagihan sekali. Tagara mengingatkan pelanggan Anda lewat WhatsApp di waktu yang tepat — atas nama usaha Anda, sopan, dan berhenti sendiri begitu lunas.</p>
+    <div class="cta"><a class="btn w" href="tagara.apk">Download untuk Android</a><a class="btn o" href="app.html">Buka versi web</a></div>
+    <div class="small">Gratis 14 hari, tanpa kartu kredit. Pengguna iPhone: buka versi web lalu "Tambahkan ke Layar Utama".</div>
+   </div>
+   <div class="phone" aria-label="Contoh tampilan aplikasi Tagara" role="img">
+    <div class="scr">
+     <div class="hd"><small>Piutang belum dibayar</small><b>Rp15.300.000</b><small>4 tagihan terbuka</small></div>
+     <div class="tg t"><b>Warung Bu Sri<span class="cap c1">TELAT 8 HARI</span></b><span class="a">Rp2.750.000</span><span class="mute">3× diingatkan</span></div>
+     <div class="tg s"><b>Kafe Senja<span class="cap c2">HARI INI</span></b><span class="a">Rp4.200.000</span><span class="mute">INV/2026/1118</span></div>
+     <div class="tg"><b>Toko Makmur</b><span class="a">Rp1.850.000</span><span class="mute">2 hari lagi</span></div>
+     <div class="tg l"><b>Minimarket Sejahtera<span class="cap c3">LUNAS</span></b><span class="a">Rp3.100.000</span><span class="mute">dibayar 3 Des</span></div>
+     <div style="height:14px"></div>
+    </div>
+    <div class="bub"><b>Toko Contoh Jaya</b><br>Halo Bu Sri, tagihan INV/2026/1101 sebesar Rp2.750.000 sudah lewat jatuh tempo. Mohon segera dibayar ya. Terima kasih.<i>08.00 ✓✓</i></div>
+   </div>
+  </div>
+  <p class="small" style="margin:0;padding-bottom:16px">Nama, angka, dan pesan di atas adalah contoh.</p>
+ </div>
+</header>
+
+<style>
+.sec h2{font-size:clamp(30px,4vw,42px);line-height:1.1;letter-spacing:-.8px;margin-bottom:10px}
+.lead{color:var(--mute);font-size:18px;max-width:620px;margin:0 0 34px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;counter-reset:s}
+.step{border:1px solid var(--line);border-radius:20px;padding:24px;background:#fff}
+.step .n{width:44px;height:44px;border-radius:12px;background:var(--mist);color:var(--gd);display:grid;place-items:center;font:700 20px "Space Grotesk",sans-serif;margin-bottom:14px}
+.step h3{font-size:21px;margin-bottom:6px}.step p{margin:0;color:var(--mute)}
+.when{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
+.when span{background:var(--mist);border-radius:999px;padding:6px 14px;font-weight:600;font-size:15px}
+@media(max-width:820px){.steps{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band sec" id="cara">
+ <div class="wrap">
+  <h2>Tiga langkah, lalu Tagara yang menagih.</h2>
+  <p class="lead">Tidak perlu lagi mengingat siapa yang belum bayar, atau merasa sungkan mengirim pesan tagihan satu per satu.</p>
+  <div class="steps">
+   <div class="step"><div class="n">1</div><h3>Catat tagihan</h3><p>Nama pelanggan, nomor WhatsApp, jumlah, dan tanggal jatuh tempo. Cukup sekali.</p></div>
+   <div class="step"><div class="n">2</div><h3>Pengingat terkirim sendiri</h3><p>Setiap pagi jam 08.00, pesan dikirim sesuai jadwal yang Anda pilih — atas nama usaha Anda, bukan nama Tagara.</p></div>
+   <div class="step"><div class="n">3</div><h3>Tandai lunas, selesai</h3><p>Begitu pelanggan membayar, tekan "Tandai lunas". Pengingat untuk tagihan itu langsung berhenti.</p></div>
+  </div>
+  <div class="when" aria-label="Contoh jadwal pengingat"><span>3 hari sebelum</span><span>Hari jatuh tempo</span><span>3 hari telat</span><span>7 hari telat</span><span>14 hari telat</span></div>
+ </div>
+</section>
+
+<style>
+.feat{background:var(--mist)}
+.fg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.f{background:#fff;border-radius:18px;padding:22px}
+.f h3{font-size:19px;margin-bottom:4px}.f p{margin:0;color:var(--mute)}
+@media(max-width:720px){.fg{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band sec feat">
+ <div class="wrap">
+  <h2>Dibuat untuk cara kerja UMKM Indonesia.</h2>
+  <p class="lead">Semua yang Anda butuhkan untuk menagih, tanpa ribet.</p>
+  <div class="fg">
+   <div class="f"><h3>Atas nama usaha Anda</h3><p>Pesan pengingat tampil dengan nama usaha Anda, supaya pelanggan langsung kenal siapa yang menagih.</p></div>
+   <div class="f"><h3>Jadwal yang bisa diatur</h3><p>Pilih sampai 5 waktu pengingat, dari seminggu sebelum jatuh tempo sampai sebulan setelahnya.</p></div>
+   <div class="f"><h3>Isi pesan bisa diubah</h3><p>Sesuaikan kata-kata pesan dan info rekening pembayaran dengan gaya usaha Anda.</p></div>
+   <div class="f"><h3>Ringkasan piutang</h3><p>Lihat total yang belum dibayar, yang terlambat, dan yang lunas bulan ini dalam satu layar.</p></div>
+   <div class="f"><h3>Data aman dan terpisah</h3><p>Data setiap usaha tersimpan terpisah dan hanya bisa dibuka oleh pemilik akunnya.</p></div>
+   <div class="f"><h3>Android & versi web</h3><p>Pakai di HP Android, atau buka versi web di iPhone dan laptop.</p></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.pk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
+.p{border:2px solid var(--line);border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:8px;background:#fff}
+.p.hot{border-color:var(--g)}
+.p h3{font-size:22px}.p .num{font-size:34px;font-weight:700;white-space:nowrap}.p .num small{font:500 15px Inter,sans-serif;color:var(--mute)}
+.p ul{margin:6px 0 14px;padding-left:20px;color:var(--mute)}.p .btn{margin-top:auto;justify-content:center}
+.tag{align-self:flex-start;background:var(--mist);color:var(--gd);font-weight:700;font-size:13px;border-radius:999px;padding:3px 10px}
+@media(max-width:860px){.pk{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band sec" id="harga">
+ <div class="wrap">
+  <h2>Harga sederhana, semua biaya WhatsApp sudah termasuk.</h2>
+  <p class="lead">Mulai gratis 14 hari. Setelah itu pilih paket sesuai jumlah pengingat yang Anda butuhkan per 30 hari.</p>
+  <div class="pk">
+   <div class="p"><h3>Starter</h3><div class="num">Rp99.000 <small>/30 hari</small></div><ul><li>100 pesan pengingat otomatis</li><li>Tagihan & pelanggan tanpa batas</li><li>Pesan atas nama usaha Anda</li></ul><a class="btn g" href="app.html">Coba gratis</a></div>
+   <div class="p hot"><span class="tag">Paling pas untuk distributor</span><h3>Usaha</h3><div class="num">Rp199.000 <small>/30 hari</small></div><ul><li>300 pesan pengingat otomatis</li><li>Tagihan & pelanggan tanpa batas</li><li>Pesan atas nama usaha Anda</li></ul><a class="btn g" href="app.html">Coba gratis</a></div>
+   <div class="p"><h3>Pro</h3><div class="num">Rp399.000 <small>/30 hari</small></div><ul><li>700 pesan pengingat otomatis</li><li>Tagihan & pelanggan tanpa batas</li><li>Pesan atas nama usaha Anda</li></ul><a class="btn g" href="app.html">Coba gratis</a></div>
+  </div>
+  <p class="mute" style="margin-top:16px;font-size:15px">Butuh lebih? Pesan tambahan Rp700 per pesan, bisa diaktifkan kapan saja. Pembayaran lewat transfer bank.</p>
+ </div>
+</section>
+
+<style>
+.faq{background:var(--mist)}
+details{background:#fff;border-radius:16px;padding:0 20px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:600;padding:18px 0;min-height:44px;list-style-position:outside}
+details p{margin:0 0 18px;color:var(--mute)}
+</style>
+<section class="band sec faq" id="tanya">
+ <div class="wrap" style="max-width:820px">
+  <h2>Tanya jawab</h2>
+  <p class="lead">Yang paling sering ditanyakan.</p>
+  <details><summary>Pesan WhatsApp-nya dikirim dari nomor siapa?</summary><p>Pesan dikirim melalui layanan WhatsApp Business resmi dan tampil atas nama usaha Anda. Pengiriman otomatis sedang dalam tahap penyambungan; sementara itu Anda bisa mengirim pengingat dengan satu ketukan lewat tombol "Kirim manual".</p></details>
+  <details><summary>Apakah pelanggan saya perlu memasang aplikasi?</summary><p>Tidak. Pelanggan cukup menerima pesan WhatsApp seperti biasa.</p></details>
+  <details><summary>Bagaimana cara membayar langganan?</summary><p>Pilih paket di aplikasi, transfer sesuai nominal dan berita transfer yang tertera, lalu unggah bukti transfernya. Paket aktif setelah pembayaran dikonfirmasi.</p></details>
+  <details><summary>Apa yang terjadi kalau masa aktif habis?</summary><p>Data tagihan Anda tetap aman. Hanya pengingat otomatis yang berhenti sementara sampai paket diperpanjang.</p></details>
+  <details><summary>Bisa dipakai di iPhone?</summary><p>Bisa lewat versi web. Buka tagaraapp.com/app.html di Safari, lalu pilih Bagikan → Tambahkan ke Layar Utama.</p></details>
+  <details><summary>Bagaimana data saya dijaga?</summary><p>Data setiap usaha disimpan terpisah dan hanya bisa diakses oleh pemilik akunnya. Selengkapnya di <a href="privasi.html">Kebijakan Privasi</a>.</p></details>
+ </div>
+</section>
+
+<style>
+.end{background:var(--ink);color:#fff;text-align:center}
+.end h2{font-size:clamp(30px,4vw,44px);margin-bottom:12px}
+.end .cta{justify-content:center;margin-top:24px}
+footer{background:var(--ink);color:#b9c2bd;border-top:1px solid #23262b;font-size:15px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:26px;padding-bottom:30px}
+footer a{color:#fff;margin-right:16px}
+</style>
+<section class="band end">
+ <div class="wrap">
+  <h2>Biar Tagara yang ingat siapa yang belum bayar.</h2>
+  <p style="opacity:.85;margin:0">Gratis 14 hari. Daftar cukup dengan email.</p>
+  <div class="cta"><a class="btn g" href="tagara.apk">Download untuk Android</a><a class="btn o" href="app.html">Buka versi web</a></div>
+ </div>
+</section>
+<footer>
+ <div class="wrap">
+  <div><a href="privasi.html">Kebijakan Privasi</a><a href="syarat.html">Syarat Layanan</a><a href="mailto:tagaraapp@gmail.com">tagaraapp@gmail.com</a></div>
+  <div>© 2026 Tagara · Jakarta, Indonesia</div>
+ </div>
+</footer>
+</body>
+</html>
