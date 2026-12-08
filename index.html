@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="js">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -26,7 +26,15 @@ a{color:var(--gd)}
 .btn{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 22px;border-radius:14px;font-weight:600;text-decoration:none;font-size:17px}
 .btn.w{background:#fff;color:#006b3e}.btn.o{border:2px solid rgba(255,255,255,.7);color:#fff}.btn.g{background:var(--g);color:#fff}
 .btn:focus-visible{outline:3px solid #ffd54a;outline-offset:3px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+html{scroll-behavior:smooth}
+@view-transition{navigation:auto}
+.btn{transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s,background-color .18s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.16)}
+.btn:active{transform:translateY(0) scale(.97);box-shadow:none;transition-duration:.08s}
+.js .rv{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
+.js .rv.in{opacity:1;transform:none}
+body.out{opacity:0;transform:translateY(-6px);transition:opacity .22s ease,transform .22s ease}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}.js .rv{opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -35,23 +43,26 @@ a{color:var(--gd)}
 .top{background:var(--g);color:#fff}
 nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font:700 26px/1 "Space Grotesk",sans-serif;letter-spacing:-.5px}
-nav .links{display:flex;gap:18px;flex-wrap:wrap}nav .links a{color:#fff;text-decoration:none;font-weight:500;opacity:.92}
+nav .links{display:flex;gap:18px;flex-wrap:wrap}nav .links a{color:#fff;text-decoration:none;font-weight:500;opacity:.92;position:relative;padding:6px 0}nav .links a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:#fff;border-radius:2px;transform:scaleX(0);transform-origin:left;transition:transform .25s ease}nav .links a:hover::after,nav .links a:focus-visible::after{transform:scaleX(1)}nav .links a:active{opacity:.7}
 .hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:40px;align-items:center;padding:28px 0 72px}
+@keyframes float{0%,100%{translate:0 0}50%{translate:0 -10px}}@keyframes rise{from{opacity:0;transform:translateY(40px)}}@keyframes pop{from{opacity:0;transform:scale(.6) translateY(10px)}}@keyframes fade{from{opacity:0;transform:translateY(16px)}}
+.hero>div:first-child>*{animation:fade .7s cubic-bezier(.2,.8,.2,1) both}.hero>div:first-child>*:nth-child(2){animation-delay:.08s}.hero>div:first-child>*:nth-child(3){animation-delay:.16s}.hero>div:first-child>*:nth-child(4){animation-delay:.24s}
 .hero h1{font-size:clamp(38px,5.6vw,58px);line-height:1.04;letter-spacing:-1.5px}
 .hero p{font-size:19px;max-width:520px;opacity:.95;margin:18px 0 26px}
 .cta{display:flex;gap:12px;flex-wrap:wrap}
 .small{font-size:14px;opacity:.9;margin-top:14px}
-.phone{justify-self:center;width:min(330px,88vw);background:#0b0b10;border-radius:42px;padding:12px;box-shadow:0 30px 60px rgba(0,0,0,.28);position:relative}
+.phone{animation:float 6s ease-in-out 1.2s infinite,rise .8s cubic-bezier(.2,.8,.2,1) both .15s;justify-self:center;width:min(330px,88vw);background:#0b0b10;border-radius:42px;padding:12px;box-shadow:0 30px 60px rgba(0,0,0,.28);position:relative}
 .scr{background:#f4f6f5;border-radius:32px;overflow:hidden;color:var(--ink)}
 .scr .hd{background:var(--g);color:#fff;padding:18px 18px 16px}
 .scr .hd small{display:block;opacity:.9;font-size:12px}.scr .hd b{font:700 30px/1.1 "Space Grotesk",sans-serif}
-.tg{background:#fff;margin:10px;border-radius:14px;padding:11px 12px;border-left:5px solid var(--line);font-size:13px;display:grid;grid-template-columns:1fr auto;gap:2px 8px}
+.tg{animation:fade .5s ease both;background:#fff;margin:10px;border-radius:14px;padding:11px 12px;border-left:5px solid var(--line);font-size:13px;display:grid;grid-template-columns:1fr auto;gap:2px 8px}
 .tg b{font-size:14px}.tg .a{font:700 14px "Space Grotesk",sans-serif;text-align:right}
+.scr .tg:nth-of-type(2){animation-delay:.55s}.scr .tg:nth-of-type(3){animation-delay:.65s}.scr .tg:nth-of-type(4){animation-delay:.75s}.scr .tg:nth-of-type(5){animation-delay:.85s}
 .tg.t{border-left-color:var(--red)}.tg.s{border-left-color:#e09a2b}.tg.l{border-left-color:var(--g);opacity:.8}
 .cap{display:inline-block;font-size:10px;font-weight:700;padding:1px 6px;border-radius:5px;border:1.5px solid currentColor;transform:rotate(-2deg);margin-left:4px}
 .c1{color:var(--red);background:#fdeee9}.c2{color:var(--amber);background:#fff4e0}.c3{color:var(--g);background:var(--mist)}
 .mute{color:var(--mute)}
-.bub{position:absolute;right:-26px;bottom:70px;width:220px;background:#fff;color:var(--ink);border-radius:16px 16px 4px 16px;padding:12px 14px;font-size:13px;line-height:1.45;box-shadow:0 14px 30px rgba(0,0,0,.2)}
+.bub{animation:pop .5s cubic-bezier(.3,1.5,.5,1) both 1s;transform-origin:bottom right;position:absolute;right:-26px;bottom:70px;width:220px;background:#fff;color:var(--ink);border-radius:16px 16px 4px 16px;padding:12px 14px;font-size:13px;line-height:1.45;box-shadow:0 14px 30px rgba(0,0,0,.2)}
 .bub i{display:block;font-style:normal;color:var(--mute);font-size:11px;margin-top:6px;text-align:right}
 @media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.bub{right:-6px}}
 @media(max-width:420px){.bub{position:static;width:auto;margin:12px 6px 4px}}
@@ -89,21 +100,21 @@ nav .links{display:flex;gap:18px;flex-wrap:wrap}nav .links a{color:#fff;text-dec
 .sec h2{font-size:clamp(30px,4vw,42px);line-height:1.1;letter-spacing:-.8px;margin-bottom:10px}
 .lead{color:var(--mute);font-size:18px;max-width:620px;margin:0 0 34px}
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;counter-reset:s}
-.step{border:1px solid var(--line);border-radius:20px;padding:24px;background:#fff}
+.step{border:1px solid var(--line);border-radius:20px;padding:24px;background:#fff;transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s,border-color .25s}.step:hover{transform:translateY(-4px);box-shadow:0 16px 32px rgba(0,0,0,.08);border-color:#bfe9d3}
 .step .n{width:44px;height:44px;border-radius:12px;background:var(--mist);color:var(--gd);display:grid;place-items:center;font:700 20px "Space Grotesk",sans-serif;margin-bottom:14px}
 .step h3{font-size:21px;margin-bottom:6px}.step p{margin:0;color:var(--mute)}
 .when{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
-.when span{background:var(--mist);border-radius:999px;padding:6px 14px;font-weight:600;font-size:15px}
+.when span:hover{background:#d3f3e3;transform:translateY(-2px)}.when span{transition:background .2s,transform .2s;background:var(--mist);border-radius:999px;padding:6px 14px;font-weight:600;font-size:15px}
 @media(max-width:820px){.steps{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="band sec" id="cara">
  <div class="wrap">
-  <h2>Tiga langkah, lalu Tagara yang menagih.</h2>
+  <h2 class="rv">Tiga langkah, lalu Tagara yang menagih.</h2>
   <p class="lead">Tidak perlu lagi mengingat siapa yang belum bayar, atau merasa sungkan mengirim pesan tagihan satu per satu.</p>
   <div class="steps">
-   <div class="step"><div class="n">1</div><h3>Catat tagihan</h3><p>Nama pelanggan, nomor WhatsApp, jumlah, dan tanggal jatuh tempo. Cukup sekali.</p></div>
-   <div class="step"><div class="n">2</div><h3>Pengingat terkirim sendiri</h3><p>Setiap pagi jam 08.00, pesan dikirim sesuai jadwal yang Anda pilih — atas nama usaha Anda, bukan nama Tagara.</p></div>
-   <div class="step"><div class="n">3</div><h3>Tandai lunas, selesai</h3><p>Begitu pelanggan membayar, tekan "Tandai lunas". Pengingat untuk tagihan itu langsung berhenti.</p></div>
+   <div class="rv step"><div class="n">1</div><h3>Catat tagihan</h3><p>Nama pelanggan, nomor WhatsApp, jumlah, dan tanggal jatuh tempo. Cukup sekali.</p></div>
+   <div class="rv step"><div class="n">2</div><h3>Pengingat terkirim sendiri</h3><p>Setiap pagi jam 08.00, pesan dikirim sesuai jadwal yang Anda pilih — atas nama usaha Anda, bukan nama Tagara.</p></div>
+   <div class="rv step"><div class="n">3</div><h3>Tandai lunas, selesai</h3><p>Begitu pelanggan membayar, tekan "Tandai lunas". Pengingat untuk tagihan itu langsung berhenti.</p></div>
   </div>
   <div class="when" aria-label="Contoh jadwal pengingat"><span>3 hari sebelum</span><span>Hari jatuh tempo</span><span>3 hari telat</span><span>7 hari telat</span><span>14 hari telat</span></div>
  </div>
@@ -112,28 +123,28 @@ nav .links{display:flex;gap:18px;flex-wrap:wrap}nav .links a{color:#fff;text-dec
 <style>
 .feat{background:var(--mist)}
 .fg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.f{background:#fff;border-radius:18px;padding:22px}
+.f{background:#fff;border-radius:18px;padding:22px;transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}.f:hover{transform:translateY(-3px);box-shadow:0 14px 28px rgba(0,80,40,.08)}
 .f h3{font-size:19px;margin-bottom:4px}.f p{margin:0;color:var(--mute)}
 @media(max-width:720px){.fg{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="band sec feat">
  <div class="wrap">
-  <h2>Dibuat untuk cara kerja UMKM Indonesia.</h2>
+  <h2 class="rv">Dibuat untuk cara kerja UMKM Indonesia.</h2>
   <p class="lead">Semua yang Anda butuhkan untuk menagih, tanpa ribet.</p>
   <div class="fg">
-   <div class="f"><h3>Atas nama usaha Anda</h3><p>Pesan pengingat tampil dengan nama usaha Anda, supaya pelanggan langsung kenal siapa yang menagih.</p></div>
-   <div class="f"><h3>Jadwal yang bisa diatur</h3><p>Pilih sampai 5 waktu pengingat, dari seminggu sebelum jatuh tempo sampai sebulan setelahnya.</p></div>
-   <div class="f"><h3>Isi pesan bisa diubah</h3><p>Sesuaikan kata-kata pesan dan info rekening pembayaran dengan gaya usaha Anda.</p></div>
-   <div class="f"><h3>Ringkasan piutang</h3><p>Lihat total yang belum dibayar, yang terlambat, dan yang lunas bulan ini dalam satu layar.</p></div>
-   <div class="f"><h3>Data aman dan terpisah</h3><p>Data setiap usaha tersimpan terpisah dan hanya bisa dibuka oleh pemilik akunnya.</p></div>
-   <div class="f"><h3>Android & versi web</h3><p>Pakai di HP Android, atau buka versi web di iPhone dan laptop.</p></div>
+   <div class="rv f"><h3>Atas nama usaha Anda</h3><p>Pesan pengingat tampil dengan nama usaha Anda, supaya pelanggan langsung kenal siapa yang menagih.</p></div>
+   <div class="rv f"><h3>Jadwal yang bisa diatur</h3><p>Pilih sampai 5 waktu pengingat, dari seminggu sebelum jatuh tempo sampai sebulan setelahnya.</p></div>
+   <div class="rv f"><h3>Isi pesan bisa diubah</h3><p>Sesuaikan kata-kata pesan dan info rekening pembayaran dengan gaya usaha Anda.</p></div>
+   <div class="rv f"><h3>Ringkasan piutang</h3><p>Lihat total yang belum dibayar, yang terlambat, dan yang lunas bulan ini dalam satu layar.</p></div>
+   <div class="rv f"><h3>Data aman dan terpisah</h3><p>Data setiap usaha tersimpan terpisah dan hanya bisa dibuka oleh pemilik akunnya.</p></div>
+   <div class="rv f"><h3>Android & versi web</h3><p>Pakai di HP Android, atau buka versi web di iPhone dan laptop.</p></div>
   </div>
  </div>
 </section>
 
 <style>
 .pk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
-.p{border:2px solid var(--line);border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:8px;background:#fff}
+.p{border:2px solid var(--line);border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:8px;background:#fff;transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s,border-color .25s}.p:hover{transform:translateY(-6px);box-shadow:0 22px 40px rgba(0,0,0,.1);border-color:var(--g)}
 .p.hot{border-color:var(--g)}
 .p h3{font-size:22px}.p .num{font-size:34px;font-weight:700;white-space:nowrap}.p .num small{font:500 15px Inter,sans-serif;color:var(--mute)}
 .p ul{margin:6px 0 14px;padding-left:20px;color:var(--mute)}.p .btn{margin-top:auto;justify-content:center}
@@ -142,12 +153,12 @@ nav .links{display:flex;gap:18px;flex-wrap:wrap}nav .links a{color:#fff;text-dec
 </style>
 <section class="band sec" id="harga">
  <div class="wrap">
-  <h2>Harga sederhana, semua biaya WhatsApp sudah termasuk.</h2>
+  <h2 class="rv">Harga sederhana, semua biaya WhatsApp sudah termasuk.</h2>
   <p class="lead">Mulai gratis 14 hari. Setelah itu pilih paket sesuai jumlah pengingat yang Anda butuhkan per 30 hari.</p>
   <div class="pk">
-   <div class="p"><h3>Starter</h3><div class="num">Rp99.000 <small>/30 hari</small></div><ul><li>100 pesan pengingat otomatis</li><li>Tagihan & pelanggan tanpa batas</li><li>Pesan atas nama usaha Anda</li></ul><a class="btn g" href="app.html">Coba gratis</a></div>
-   <div class="p hot"><span class="tag">Paling pas untuk distributor</span><h3>Usaha</h3><div class="num">Rp199.000 <small>/30 hari</small></div><ul><li>300 pesan pengingat otomatis</li><li>Tagihan & pelanggan tanpa batas</li><li>Pesan atas nama usaha Anda</li></ul><a class="btn g" href="app.html">Coba gratis</a></div>
-   <div class="p"><h3>Pro</h3><div class="num">Rp399.000 <small>/30 hari</small></div><ul><li>700 pesan pengingat otomatis</li><li>Tagihan & pelanggan tanpa batas</li><li>Pesan atas nama usaha Anda</li></ul><a class="btn g" href="app.html">Coba gratis</a></div>
+   <div class="rv p"><h3>Starter</h3><div class="num">Rp99.000 <small>/30 hari</small></div><ul><li>100 pesan pengingat otomatis</li><li>Tagihan & pelanggan tanpa batas</li><li>Pesan atas nama usaha Anda</li></ul><a class="btn g" href="app.html">Coba gratis</a></div>
+   <div class="rv p hot"><span class="tag">Paling pas untuk distributor</span><h3>Usaha</h3><div class="num">Rp199.000 <small>/30 hari</small></div><ul><li>300 pesan pengingat otomatis</li><li>Tagihan & pelanggan tanpa batas</li><li>Pesan atas nama usaha Anda</li></ul><a class="btn g" href="app.html">Coba gratis</a></div>
+   <div class="rv p"><h3>Pro</h3><div class="num">Rp399.000 <small>/30 hari</small></div><ul><li>700 pesan pengingat otomatis</li><li>Tagihan & pelanggan tanpa batas</li><li>Pesan atas nama usaha Anda</li></ul><a class="btn g" href="app.html">Coba gratis</a></div>
   </div>
   <p class="mute" style="margin-top:16px;font-size:15px">Butuh lebih? Pesan tambahan Rp700 per pesan, bisa diaktifkan kapan saja. Pembayaran lewat transfer bank.</p>
  </div>
@@ -156,19 +167,19 @@ nav .links{display:flex;gap:18px;flex-wrap:wrap}nav .links a{color:#fff;text-dec
 <style>
 .faq{background:var(--mist)}
 details{background:#fff;border-radius:16px;padding:0 20px;margin-bottom:10px}
-summary{cursor:pointer;font-weight:600;padding:18px 0;min-height:44px;list-style-position:outside}
-details p{margin:0 0 18px;color:var(--mute)}
+details{transition:box-shadow .25s}details:hover{box-shadow:0 8px 20px rgba(0,80,40,.07)}summary{cursor:pointer;font-weight:600;padding:18px 32px 18px 0;min-height:44px;list-style:none;position:relative}summary::-webkit-details-marker{display:none}summary::after{content:"";position:absolute;right:4px;top:50%;width:10px;height:10px;border-right:2.5px solid var(--gd);border-bottom:2.5px solid var(--gd);transform:translateY(-70%) rotate(45deg);transition:transform .3s cubic-bezier(.2,.8,.2,1)}details[open] summary::after{transform:translateY(-30%) rotate(-135deg)}details .ans{overflow:hidden;transition:height .3s cubic-bezier(.2,.8,.2,1)}
+details p{margin:0;padding-bottom:18px;color:var(--mute)}
 </style>
 <section class="band sec faq" id="tanya">
  <div class="wrap" style="max-width:820px">
-  <h2>Tanya jawab</h2>
+  <h2 class="rv">Tanya jawab</h2>
   <p class="lead">Yang paling sering ditanyakan.</p>
-  <details><summary>Pesan WhatsApp-nya dikirim dari nomor siapa?</summary><p>Pesan dikirim melalui layanan WhatsApp Business resmi dan tampil atas nama usaha Anda. Pengiriman otomatis sedang dalam tahap penyambungan; sementara itu Anda bisa mengirim pengingat dengan satu ketukan lewat tombol "Kirim manual".</p></details>
-  <details><summary>Apakah pelanggan saya perlu memasang aplikasi?</summary><p>Tidak. Pelanggan cukup menerima pesan WhatsApp seperti biasa.</p></details>
-  <details><summary>Bagaimana cara membayar langganan?</summary><p>Pilih paket di aplikasi, transfer sesuai nominal dan berita transfer yang tertera, lalu unggah bukti transfernya. Paket aktif setelah pembayaran dikonfirmasi.</p></details>
-  <details><summary>Apa yang terjadi kalau masa aktif habis?</summary><p>Data tagihan Anda tetap aman. Hanya pengingat otomatis yang berhenti sementara sampai paket diperpanjang.</p></details>
-  <details><summary>Bisa dipakai di iPhone?</summary><p>Bisa lewat versi web. Buka tagaraapp.com/app.html di Safari, lalu pilih Bagikan → Tambahkan ke Layar Utama.</p></details>
-  <details><summary>Bagaimana data saya dijaga?</summary><p>Data setiap usaha disimpan terpisah dan hanya bisa diakses oleh pemilik akunnya. Selengkapnya di <a href="privasi.html">Kebijakan Privasi</a>.</p></details>
+  <details class="rv"><summary>Pesan WhatsApp-nya dikirim dari nomor siapa?</summary><div class="ans"><p>Pesan dikirim melalui layanan WhatsApp Business resmi dan tampil atas nama usaha Anda. Pengiriman otomatis sedang dalam tahap penyambungan; sementara itu Anda bisa mengirim pengingat dengan satu ketukan lewat tombol "Kirim manual".</p></div></details>
+  <details class="rv"><summary>Apakah pelanggan saya perlu memasang aplikasi?</summary><div class="ans"><p>Tidak. Pelanggan cukup menerima pesan WhatsApp seperti biasa.</p></div></details>
+  <details class="rv"><summary>Bagaimana cara membayar langganan?</summary><div class="ans"><p>Pilih paket di aplikasi, transfer sesuai nominal dan berita transfer yang tertera, lalu unggah bukti transfernya. Paket aktif setelah pembayaran dikonfirmasi.</p></div></details>
+  <details class="rv"><summary>Apa yang terjadi kalau masa aktif habis?</summary><div class="ans"><p>Data tagihan Anda tetap aman. Hanya pengingat otomatis yang berhenti sementara sampai paket diperpanjang.</p></div></details>
+  <details class="rv"><summary>Bisa dipakai di iPhone?</summary><div class="ans"><p>Bisa lewat versi web. Buka tagaraapp.com/app.html di Safari, lalu pilih Bagikan → Tambahkan ke Layar Utama.</p></div></details>
+  <details class="rv"><summary>Bagaimana data saya dijaga?</summary><div class="ans"><p>Data setiap usaha disimpan terpisah dan hanya bisa diakses oleh pemilik akunnya. Selengkapnya di <a href="privasi.html">Kebijakan Privasi</a>.</p></div></details>
  </div>
 </section>
 
@@ -182,7 +193,7 @@ footer a{color:#fff;margin-right:16px}
 </style>
 <section class="band end">
  <div class="wrap">
-  <h2>Biar Tagara yang ingat siapa yang belum bayar.</h2>
+  <h2 class="rv">Biar Tagara yang ingat siapa yang belum bayar.</h2>
   <p style="opacity:.85;margin:0">Gratis 14 hari. Daftar cukup dengan email.</p>
   <div class="cta"><a class="btn g" href="tagara.apk">Download untuk Android</a><a class="btn o" href="app.html">Buka versi web</a></div>
  </div>
@@ -193,5 +204,22 @@ footer a{color:#fff;margin-right:16px}
   <div>© 2026 Tagara · Jakarta, Indonesia</div>
  </div>
 </footer>
+<script>
+{
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const items=document.querySelectorAll('.rv');
+if('IntersectionObserver' in window&&!reduce){
+ const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){const el=e.target,sib=[...el.parentElement.children].filter(x=>x.classList.contains('rv'));el.style.transitionDelay=Math.min(sib.indexOf(el),5)*70+'ms';el.classList.add('in');io.unobserve(el)}})},{threshold:.12,rootMargin:'0px 0px -40px 0px'});
+ items.forEach(el=>io.observe(el));
+}else items.forEach(el=>el.classList.add('in'));
+setTimeout(()=>items.forEach(el=>el.classList.add('in')),4000);
+document.querySelectorAll('details').forEach(d=>{const s=d.querySelector('summary'),a=d.querySelector('.ans');if(!s||!a)return;
+ s.addEventListener('click',e=>{if(reduce)return;e.preventDefault();
+  if(d.open){a.style.height=a.scrollHeight+'px';requestAnimationFrame(()=>{a.style.height='0px'});a.addEventListener('transitionend',()=>{d.open=false;a.style.height=''},{once:true})}
+  else{d.open=true;a.style.height='0px';requestAnimationFrame(()=>{a.style.height=a.scrollHeight+'px'});a.addEventListener('transitionend',()=>{a.style.height=''},{once:true})}})});
+if(!('startViewTransition' in document)&&!reduce)document.querySelectorAll('a[href$=".html"],a[href="./"]').forEach(a=>a.addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||a.target)return;e.preventDefault();document.body.classList.add('out');setTimeout(()=>{location.href=a.href},200)}));
+addEventListener('pageshow',()=>document.body.classList.remove('out'));
+}
+</script>
 </body>
 </html>

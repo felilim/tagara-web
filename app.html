@@ -34,6 +34,36 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style>
+/* gerak: tekan tombol, ganti tab, lembar dialog, toast, kartu muncul */
+button,a.wa,.chip{transition:transform .15s cubic-bezier(.2,.8,.2,1),background-color .2s,color .2s,border-color .2s,box-shadow .2s}
+button:active:not(:disabled),a.wa:active{transform:scale(.96);transition-duration:.06s}
+.pri:hover:not(:disabled){box-shadow:0 6px 16px rgba(0,168,98,.28)}
+.lcard{animation:up .55s cubic-bezier(.2,.8,.2,1) both}
+#app:not([hidden]) .top{animation:fadein .35s ease both}
+@keyframes up{from{opacity:0;transform:translateY(24px) scale(.98)}}
+@keyframes fadein{from{opacity:0}}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+.enter>*,.enter .list>*{animation:rise .32s cubic-bezier(.2,.8,.2,1) both}
+.enter>*:nth-child(2),.enter .list>*:nth-child(2){animation-delay:.04s}
+.enter>*:nth-child(3),.enter .list>*:nth-child(3){animation-delay:.08s}
+.enter>*:nth-child(4),.enter .list>*:nth-child(4){animation-delay:.12s}
+.enter>*:nth-child(5),.enter .list>*:nth-child(5){animation-delay:.16s}
+.enter>*:nth-child(n+6),.enter .list>*:nth-child(n+6){animation-delay:.2s}
+.nav button svg{transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.nav button[aria-current=true] svg{transform:translateY(-2px) scale(1.12)}
+.nav button::before{content:"";position:absolute;top:0;left:30%;right:30%;height:3px;border-radius:0 0 3px 3px;background:var(--green);transform:scaleX(0);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.nav button[aria-current=true]::before{transform:scaleX(1)}
+dialog[open]{animation:sheet .32s cubic-bezier(.2,.8,.2,1)}
+dialog[open]::backdrop{animation:fadein .25s ease}
+@keyframes sheet{from{transform:translateY(40px);opacity:0}}
+#toast{transform:translate(-50%,16px);transition:opacity .25s,transform .3s cubic-bezier(.2,.8,.2,1)}
+#toast.on{transform:translate(-50%,0)}
+.inv{transition:transform .2s,box-shadow .2s,opacity .3s}
+.inv.keluar{opacity:0;transform:translateX(30px)}
+.meter .fill{transition:width .6s cubic-bezier(.2,.8,.2,1)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
 
@@ -257,10 +287,11 @@ async function mulai(){const {data:{session}}=await sb.auth.getSession();if(!ses
    if(!v){await sb.auth.signOut();tampilLogin();$('#lErr').textContent='Akun ini belum terdaftar sebagai usaha.';return}
    role='vendor';V=v;tab='tagihan'}
   $('#login').hidden=true;$('#app').hidden=false;$('#view').innerHTML='';
-  await muat();render()}catch(x){tampilLogin();$('#lErr').textContent=pesan(x)}}
+  await muat();render();masuk()}catch(x){tampilLogin();$('#lErr').textContent=pesan(x)}}
 function tampilLogin(){role=null;V=A=null;T=[];R=[];PAY=[];$('#app').hidden=true;$('#login').hidden=false;$('#lPass').value='';daftar=false;setMode()}
 $('#btnOut').addEventListener('click',async()=>{await sb.auth.signOut();tampilLogin()});
 
+function masuk(){const v=$('#view');v.classList.remove('enter');void v.offsetWidth;v.classList.add('enter');clearTimeout(masuk.t);masuk.t=setTimeout(()=>v.classList.remove('enter'),700)}
 // ===== ambil data =====
 async function muatUmum(){const [pk,rk]=await Promise.all([q(sb.from('paket').select('*')),q(sb.from('pengaturan').select('*').eq('id',1).maybeSingle())]);
  PAKET={};pk.forEach(p=>PAKET[p.kode]=p);if(rk)REK=rk}
@@ -460,12 +491,12 @@ $('#bDel').addEventListener('click',async()=>{if(!delArm){delArm=true;$('#bDel')
 
 document.addEventListener('click',async e=>{const b=e.target.closest('button,a');if(!b)return;const d=b.dataset;
  if(d.close!==undefined)b.closest('dialog').close();
- if(d.tab){tab=d.tab;$('#view').innerHTML='';render();window.scrollTo(0,0);segarkan()}
+ if(d.tab){tab=d.tab;$('#view').innerHTML='';render();masuk();window.scrollTo({top:0,behavior:'smooth'});segarkan()}
  if(d.copy){try{await navigator.clipboard.writeText(d.copy);toast('Disalin')}catch(x){toast('Gagal menyalin')}}
  if(role==='vendor'){
-  if(d.f){filter=d.f;vTagihan()}
+  if(d.f){filter=d.f;vTagihan();masuk()}
   if(d.edit)openInv(d.edit);
-  if(d.paid||d.unpaid){b.disabled=true;try{await q(sb.from('tagihan').update(d.paid?{status:'lunas',tgl_lunas:today()}:{status:'belum',tgl_lunas:null}).eq('id',d.paid||d.unpaid));toast(d.paid?'Lunas — pengingat berhenti':'Dikembalikan ke belum lunas');segarkan()}catch(x){toast(pesan(x));b.disabled=false}}
+  if(d.paid||d.unpaid){b.disabled=true;const kartu=b.closest('.inv');if(kartu&&filter!=='semua')kartu.classList.add('keluar');try{await q(sb.from('tagihan').update(d.paid?{status:'lunas',tgl_lunas:today()}:{status:'belum',tgl_lunas:null}).eq('id',d.paid||d.unpaid));toast(d.paid?'Lunas — pengingat berhenti':'Dikembalikan ke belum lunas');segarkan()}catch(x){toast(pesan(x));b.disabled=false}}
   if(d.buy)buatBayar(d.buy);
   if(d.lanjut){const r=PAY.find(x=>x.id===d.lanjut);if(r)bukaBayar(r)}
   if(d.batal){try{await q(sb.from('pembayaran').delete().eq('id',d.batal));toast('Pembayaran dibatalkan');segarkan()}catch(x){toast(pesan(x))}}}
