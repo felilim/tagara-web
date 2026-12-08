@@ -35,9 +35,11 @@ html{scroll-behavior:smooth}
 .js .rv.in{opacity:1;transform:none}
 body.out{opacity:0;transform:translateY(-6px);transition:opacity .22s ease,transform .22s ease}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}.js .rv{opacity:1;transform:none}}
+#pbar{position:fixed;top:0;left:0;right:0;height:3px;z-index:99;overflow:hidden;opacity:0;transition:opacity .2s;pointer-events:none}#pbar.on{opacity:1}#pbar::before{content:"";position:absolute;top:0;bottom:0;left:-40%;width:40%;background:#ffd54a;box-shadow:0 0 8px #ffd54a;border-radius:3px;animation:pb 1.1s cubic-bezier(.4,0,.2,1) infinite}@keyframes pb{to{left:100%}}
 </style>
 </head>
 <body>
+<div id="pbar" aria-hidden="true"></div>
 
 <style>
 .top{background:var(--g);color:#fff}
@@ -218,7 +220,9 @@ document.querySelectorAll('details').forEach(d=>{const s=d.querySelector('summar
   if(d.open){a.style.height=a.scrollHeight+'px';requestAnimationFrame(()=>{a.style.height='0px'});a.addEventListener('transitionend',()=>{d.open=false;a.style.height=''},{once:true})}
   else{d.open=true;a.style.height='0px';requestAnimationFrame(()=>{a.style.height=a.scrollHeight+'px'});a.addEventListener('transitionend',()=>{a.style.height=''},{once:true})}})});
 if(!('startViewTransition' in document)&&!reduce)document.querySelectorAll('a[href$=".html"],a[href="./"]').forEach(a=>a.addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||a.target)return;e.preventDefault();document.body.classList.add('out');setTimeout(()=>{location.href=a.href},200)}));
-addEventListener('pageshow',()=>document.body.classList.remove('out'));
+document.querySelectorAll('a[href$=".html"],a[href="./"]').forEach(a=>a.addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||a.target)return;document.getElementById('pbar').classList.add('on')}));
+document.querySelectorAll('a[href$=".apk"]').forEach(a=>a.addEventListener('click',()=>{const t=a.textContent;a.textContent='Mengunduh…';setTimeout(()=>{a.textContent=t},3500)}));
+addEventListener('pageshow',()=>{document.body.classList.remove('out');document.getElementById('pbar').classList.remove('on')});
 }
 </script>
 </body>
