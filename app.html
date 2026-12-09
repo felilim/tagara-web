@@ -104,7 +104,10 @@ dialog[open]::backdrop{animation:fadein .25s ease}
 .err{color:var(--red);font-size:14px;min-height:1.2em;margin:0 0 8px}
 .swap{background:none;border:0;color:var(--green);padding:0;min-height:44px;font-weight:600}
 .lcard .err{color:var(--red)}
-.lupa{display:block;margin:-6px 0 6px auto;background:none;border:0;color:var(--green);font-weight:600;font-size:14px;padding:0;min-height:36px}
+.lihatrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-6px 0 6px;flex-wrap:wrap}
+.lihat{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);min-height:36px;cursor:pointer;font-weight:500}
+.lihat input{width:18px;height:18px;margin:0;accent-color:var(--green);min-height:0}
+.lupa{display:block;margin:0 0 0 auto;background:none;border:0;color:var(--green);font-weight:600;font-size:14px;padding:0;min-height:36px}
 .ljudul{font-size:20px;margin:0 0 6px}
 .linfo{font-size:14px;color:var(--mute);margin:0 0 14px;line-height:1.45}
 .demo{font-size:13px;color:var(--mute);border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
@@ -121,7 +124,7 @@ dialog[open]::backdrop{animation:fadein .25s ease}
    <div class="f" id="wEmail"><label for="lEmail">Email</label><input id="lEmail" type="email" autocomplete="username"></div>
    <div class="f" id="wPass"><label for="lPass" id="lPassL">Kata sandi</label><input id="lPass" type="password" autocomplete="current-password"></div>
    <div class="f" id="wPass2" hidden><label for="lPass2">Ulangi kata sandi baru</label><input id="lPass2" type="password" autocomplete="new-password"></div>
-   <button type="button" class="lupa" id="lLupa">Lupa kata sandi?</button>
+   <div class="lihatrow" id="wLihat"><label class="lihat"><input type="checkbox" data-lihat="#lPass,#lPass2"> Tampilkan kata sandi</label><button type="button" class="lupa" id="lLupa">Lupa kata sandi?</button></div>
    <p class="err" id="lErr"></p>
    <button class="pri" type="submit" id="lBtn" style="width:100%" disabled>Menghubungkan…</button>
   </form>
@@ -310,7 +313,7 @@ async function q(p){const {data,error}=await p;if(error)throw error;return data}
 let daftar=false,lupa=false;
 function setMode(){const baru=PULIH,err=$('#lErr');
  $('#wNama').hidden=$('#wWa').hidden=!daftar||lupa||baru;
- $('#wEmail').hidden=baru;$('#wPass').hidden=lupa;$('#wPass2').hidden=!baru;$('#lLupa').hidden=daftar||lupa||baru;
+ $('#wEmail').hidden=baru;$('#wPass').hidden=lupa;$('#wPass2').hidden=!baru;$('#lLupa').hidden=daftar||lupa||baru;$('#wLihat').hidden=lupa;
  $('#lPassL').textContent=baru?'Kata sandi baru (min. 8 karakter)':'Kata sandi';
  $('#lJudul').hidden=$('#lInfo').hidden=!(lupa||baru);
  $('#lJudul').textContent=baru?'Buat kata sandi baru':'Lupa kata sandi?';
@@ -349,6 +352,7 @@ $('#fLogin').addEventListener('submit',async e=>{e.preventDefault();
    if(!r.data.session){daftar=false;setMode();err.style.color='var(--green)';err.textContent='Akun dibuat. Cek email Anda dan klik link konfirmasi, lalu masuk di sini.';return}}
   else{const r=await sb.auth.signInWithPassword({email,password:pass});if(r.error)throw r.error}
   await mulai()}catch(x){err.textContent=pesan(x)}finally{$('#lBtn').disabled=false}});
+document.addEventListener('change',e=>{const c=e.target.closest('[data-lihat]');if(c)document.querySelectorAll(c.dataset.lihat).forEach(i=>i.type=c.checked?'text':'password')});
 sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY'&&!PULIH){PULIH=true;tampilLogin()}});
 
 async function mulai(){const {data:{session}}=await sb.auth.getSession();
@@ -366,7 +370,7 @@ async function mulai(){const {data:{session}}=await sb.auth.getSession();
   await muat();$('#view').innerHTML='';render();masuk()}catch(x){tampilLogin();$('#lErr').textContent=pesan(x)}}
 function kerangka(){return '<div class="sk" style="height:46px;margin-bottom:14px"></div>'+[1,2,3,4].map(()=>'<div class="sk" style="height:96px;margin-bottom:10px"></div>').join('')}
 function splash(on){const s=document.getElementById('splash');if(s)s.classList.toggle('hide',!on)}
-function tampilLogin(){splash(false);role=null;V=A=null;T=[];R=[];PAY=[];$('#app').hidden=true;$('#login').hidden=false;$('#lPass').value='';daftar=false;lupa=false;setMode()}
+function tampilLogin(){splash(false);role=null;V=A=null;T=[];R=[];PAY=[];$('#app').hidden=true;$('#login').hidden=false;$('#lPass').value='';daftar=false;lupa=false;document.querySelectorAll('[data-lihat]').forEach(c=>{c.checked=false;c.dispatchEvent(new Event('change',{bubbles:true}))});setMode()}
 $('#btnOut').addEventListener('click',async()=>{splash(true);$('#splash p').textContent='Keluar…';try{await sb.auth.signOut()}finally{tampilLogin()}});
 
 function masuk(){const v=$('#view');v.classList.remove('enter');void v.offsetWidth;v.classList.add('enter');clearTimeout(masuk.t);masuk.t=setTimeout(()=>v.classList.remove('enter'),700)}
@@ -479,7 +483,7 @@ $('#fPay').addEventListener('submit',async e=>{e.preventDefault();if(!proof){$('
 // ----- vendor: pengaturan -----
 function formSandi(){return `<form id="fPw" novalidate><div class="box"><h2>Ganti kata sandi</h2>
   <div class="two"><div class="f"><label for="wNew">Kata sandi baru</label><input id="wNew" type="password" autocomplete="new-password"></div><div class="f"><label for="wNew2">Ulangi</label><input id="wNew2" type="password" autocomplete="new-password"></div></div>
-  <p class="err" id="wErr"></p><button type="submit" style="width:100%">Ganti kata sandi</button></div></form>`}
+  <label class="lihat" style="margin:-4px 0 6px"><input type="checkbox" data-lihat="#wNew,#wNew2"> Tampilkan kata sandi</label><p class="err" id="wErr"></p><button type="submit" style="width:100%">Ganti kata sandi</button></div></form>`}
 function pasangSandi(){$('#fPw').addEventListener('submit',async e=>{e.preventDefault();const er=$('#wErr'),n=$('#wNew').value;er.textContent='';
   if(n.length<8){er.textContent='Minimal 8 karakter.';return}if(n!==$('#wNew2').value){er.textContent='Ulangan tidak sama.';return}
   const r=await sb.auth.updateUser({password:n});if(r.error){er.textContent=pesan(r.error);return}$('#wNew').value=$('#wNew2').value='';toast('Kata sandi diganti')})}
