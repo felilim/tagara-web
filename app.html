@@ -103,6 +103,10 @@ dialog[open]::backdrop{animation:fadein .25s ease}
 .f textarea{min-height:90px;resize:vertical}.f small{font-size:13px;color:var(--mute)}
 .err{color:var(--red);font-size:14px;min-height:1.2em;margin:0 0 8px}
 .swap{background:none;border:0;color:var(--green);padding:0;min-height:44px;font-weight:600}
+.lcard .err{color:var(--red)}
+.lupa{display:block;margin:-6px 0 6px auto;background:none;border:0;color:var(--green);font-weight:600;font-size:14px;padding:0;min-height:36px}
+.ljudul{font-size:20px;margin:0 0 6px}
+.linfo{font-size:14px;color:var(--mute);margin:0 0 14px;line-height:1.45}
 .demo{font-size:13px;color:var(--mute);border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
 </style>
 <section id="login">
@@ -110,10 +114,14 @@ dialog[open]::backdrop{animation:fadein .25s ease}
   <h1><svg width="46" height="46" viewBox="0 0 100 100" role="img" aria-label="Logo Tagara" style="flex:none"><rect width="100" height="100" rx="26" fill="#00A862"/><path d="M22 26 H72" stroke="#fff" stroke-width="13" stroke-linecap="round" fill="none"/><path d="M47 26 V60" stroke="#fff" stroke-width="13" stroke-linecap="round" fill="none"/><path d="M47 60 L58 72 L84 44" stroke="#fff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>tagara</h1>
   <p>Tagihan tertagih otomatis lewat WhatsApp, atas nama usaha Anda.</p>
   <form id="fLogin" novalidate>
+   <h2 class="ljudul" id="lJudul" hidden></h2>
+   <p class="linfo" id="lInfo" hidden></p>
    <div class="f" id="wNama" hidden><label for="lNama">Nama usaha (tampil di WhatsApp)</label><input id="lNama" autocomplete="organization"></div>
    <div class="f" id="wWa" hidden><label for="lWa">No. WhatsApp bisnis</label><input id="lWa" inputmode="tel" placeholder="0812xxxxxxx"></div>
-   <div class="f"><label for="lEmail">Email</label><input id="lEmail" type="email" autocomplete="username"></div>
-   <div class="f"><label for="lPass">Kata sandi</label><input id="lPass" type="password" autocomplete="current-password"></div>
+   <div class="f" id="wEmail"><label for="lEmail">Email</label><input id="lEmail" type="email" autocomplete="username"></div>
+   <div class="f" id="wPass"><label for="lPass" id="lPassL">Kata sandi</label><input id="lPass" type="password" autocomplete="current-password"></div>
+   <div class="f" id="wPass2" hidden><label for="lPass2">Ulangi kata sandi baru</label><input id="lPass2" type="password" autocomplete="new-password"></div>
+   <button type="button" class="lupa" id="lLupa">Lupa kata sandi?</button>
    <p class="err" id="lErr"></p>
    <button class="pri" type="submit" id="lBtn" style="width:100%" disabled>Menghubungkan…</button>
   </form>
@@ -267,7 +275,10 @@ function net(t,mode){const e=document.getElementById('net');if(!e)return;netMode
 addEventListener('offline',()=>net('Tidak ada koneksi internet','off'));
 addEventListener('online',()=>{net('Kembali online','ok');setTimeout(()=>{if(netMode==='ok')net('')},2000);if(role)segarkan()});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled&&!b.closest('.nav')&&b.dataset.close===undefined&&!b.dataset.f&&!b.dataset.copy&&!b.dataset.zoom){lastBtn=b;lastClick=Date.now()}},true);
-const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'tagara-auth'},global:{fetch:(...x)=>{busy(1);return fetch(...x).finally(()=>busy(-1))}}});
+const H0=location.hash||'';let PULIH=/type=recovery/.test(H0);
+const LINKERR=/error_code=|[#&]error=/.test(H0)?(/otp_expired/.test(H0)?'Link reset sudah kedaluwarsa atau sudah pernah dipakai. Minta link baru di bawah.':'Link reset tidak berlaku. Minta link baru di bawah.'):'';
+const SITE='https://tagaraapp.com/app.html';
+const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{flowType:'implicit',detectSessionInUrl:true,persistSession:true,autoRefreshToken:true,storageKey:'tagara-auth'},global:{fetch:(...x)=>{busy(1);return fetch(...x).finally(()=>busy(-1))}}});
 
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -291,28 +302,60 @@ let role=null,UID=null,V=null,A=null,T=[],R=[],PAY=[],VENDORS=[],ADMINS=[],PAKAI
 let tab='tagihan',filter='tagih';
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),3000)}
 const ERR={'Invalid login credentials':'Email atau kata sandi salah.','Email not confirmed':'Email belum dikonfirmasi. Cek kotak masuk email Anda.','User already registered':'Email ini sudah terdaftar. Silakan masuk.'};
-const pesan=e=>{const m=String(e&&(e.message||e.error_description)||e||'');return ERR[m]||(/network|fetch/i.test(m)?'Tidak ada koneksi internet.':m.replace(/^.*?:\s*/,'')||'Terjadi kesalahan.')};
+Object.assign(ERR,{'New password should be different from the old password.':'Kata sandi baru harus berbeda dari kata sandi lama.','Email rate limit exceeded':'Terlalu banyak permintaan email. Coba lagi sekitar 1 jam lagi.','Auth session missing!':'Link reset sudah tidak berlaku. Minta link baru.','Error sending recovery email':'Email gagal dikirim. Coba lagi nanti atau hubungi tagaraapp@gmail.com.'});
+const pesan=e=>{const m=String(e&&(e.message||e.error_description)||e||'');const w=m.match(/after (\d+) seconds?/);if(w)return 'Tunggu '+w[1]+' detik sebelum meminta link lagi.';return ERR[m]||(/network|fetch/i.test(m)?'Tidak ada koneksi internet.':m.replace(/^.*?:\s*/,'')||'Terjadi kesalahan.')};
 async function q(p){const {data,error}=await p;if(error)throw error;return data}
 
 // ===== login =====
-let daftar=false;
-function setMode(){$('#wNama').hidden=!daftar;$('#wWa').hidden=!daftar;$('#lErr').textContent='';
- $('#lBtn').textContent=daftar?'Daftar & mulai gratis 14 hari':'Masuk';
- $('#lSwap').textContent=daftar?'Sudah punya akun? Masuk':'Belum punya akun? Daftar — gratis 14 hari';
- $('#lPass').autocomplete=daftar?'new-password':'current-password';$('#lDemo').innerHTML=(daftar?'Dengan mendaftar, Anda menyetujui ':'Baca ')+'<a href="https://tagaraapp.com/syarat.html" target="_blank" rel="noopener" style="color:var(--green)">Syarat Layanan</a> dan <a href="https://tagaraapp.com/privasi.html" target="_blank" rel="noopener" style="color:var(--green)">Kebijakan Privasi</a>.'}
-$('#lSwap').addEventListener('click',()=>{daftar=!daftar;setMode()});
+let daftar=false,lupa=false;
+function setMode(){const baru=PULIH,err=$('#lErr');
+ $('#wNama').hidden=$('#wWa').hidden=!daftar||lupa||baru;
+ $('#wEmail').hidden=baru;$('#wPass').hidden=lupa;$('#wPass2').hidden=!baru;$('#lLupa').hidden=daftar||lupa||baru;
+ $('#lPassL').textContent=baru?'Kata sandi baru (min. 8 karakter)':'Kata sandi';
+ $('#lJudul').hidden=$('#lInfo').hidden=!(lupa||baru);
+ $('#lJudul').textContent=baru?'Buat kata sandi baru':'Lupa kata sandi?';
+ $('#lInfo').textContent=baru?'Ketik kata sandi baru dua kali, lalu simpan. Setelah itu Anda bisa masuk di aplikasi Android maupun web dengan kata sandi ini.':'Masukkan email akun Anda. Kami kirim link untuk membuat kata sandi baru.';
+ err.textContent='';err.style.color='';
+ $('#lBtn').textContent=baru?'Simpan kata sandi baru':lupa?'Kirim link reset':daftar?'Daftar & mulai gratis 14 hari':'Masuk';
+ $('#lSwap').textContent=baru?'Batal':lupa?'Kembali ke halaman masuk':daftar?'Sudah punya akun? Masuk':'Belum punya akun? Daftar — gratis 14 hari';
+ $('#lPass').autocomplete=(daftar||baru)?'new-password':'current-password';
+ $('#lDemo').hidden=baru;
+ $('#lDemo').innerHTML=(daftar?'Dengan mendaftar, Anda menyetujui ':'Baca ')+'<a href="https://tagaraapp.com/syarat.html" target="_blank" rel="noopener" style="color:var(--green)">Syarat Layanan</a> dan <a href="https://tagaraapp.com/privasi.html" target="_blank" rel="noopener" style="color:var(--green)">Kebijakan Privasi</a>.'}
+function bersihkanUrl(){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+$('#lSwap').addEventListener('click',async()=>{
+ if(PULIH){PULIH=false;bersihkanUrl();await sb.auth.signOut();lupa=false;daftar=false;$('#lPass').value=$('#lPass2').value='';setMode();return}
+ if(lupa){lupa=false}else daftar=!daftar;setMode()});
+$('#lLupa').addEventListener('click',()=>{lupa=true;daftar=false;setMode();$('#lEmail').focus()});
 $('#fLogin').addEventListener('submit',async e=>{e.preventDefault();
- const email=$('#lEmail').value.trim().toLowerCase(),pass=$('#lPass').value,err=$('#lErr');err.textContent='';
+ const email=$('#lEmail').value.trim().toLowerCase(),pass=$('#lPass').value,err=$('#lErr');err.textContent='';err.style.color='';
+ if(PULIH){
+  if(pass.length<8){err.textContent='Kata sandi minimal 8 karakter.';return}
+  if(pass!==$('#lPass2').value){err.textContent='Kedua kata sandi belum sama.';return}
+  $('#lBtn').disabled=true;
+  try{const r=await sb.auth.updateUser({password:pass});if(r.error)throw r.error;
+   PULIH=false;bersihkanUrl();$('#lPass').value=$('#lPass2').value='';toast('Kata sandi baru tersimpan');await mulai()}
+  catch(x){err.textContent=pesan(x)}finally{$('#lBtn').disabled=false}
+  return}
  if(!/^\S+@\S+\.\S+$/.test(email)){err.textContent='Email belum benar.';return}
+ if(lupa){$('#lBtn').disabled=true;
+  try{const r=await sb.auth.resetPasswordForEmail(email,{redirectTo:SITE});if(r.error)throw r.error;
+   err.style.color='var(--green)';err.textContent='Jika email ini terdaftar, link reset sudah dikirim. Cek kotak masuk dan folder Spam. Link berlaku 1 jam.'}
+  catch(x){err.textContent=pesan(x)}finally{$('#lBtn').disabled=false}
+  return}
  if(pass.length<8){err.textContent='Kata sandi minimal 8 karakter.';return}
  $('#lBtn').disabled=true;
  try{if(daftar){const nama=$('#lNama').value.trim();if(!nama){err.textContent='Isi nama usaha.';return}
-   const r=await sb.auth.signUp({email,password:pass,options:{data:{nama,wa:$('#lWa').value.trim()}}});if(r.error)throw r.error;
-   if(!r.data.session){err.style.color='var(--green)';err.textContent='Akun dibuat. Cek email Anda untuk konfirmasi, lalu masuk.';daftar=false;setTimeout(()=>{setMode();err.style.color=''},50);return}}
+   const r=await sb.auth.signUp({email,password:pass,options:{data:{nama,wa:$('#lWa').value.trim()},emailRedirectTo:SITE}});if(r.error)throw r.error;
+   if(!r.data.session){daftar=false;setMode();err.style.color='var(--green)';err.textContent='Akun dibuat. Cek email Anda dan klik link konfirmasi, lalu masuk di sini.';return}}
   else{const r=await sb.auth.signInWithPassword({email,password:pass});if(r.error)throw r.error}
   await mulai()}catch(x){err.textContent=pesan(x)}finally{$('#lBtn').disabled=false}});
+sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY'&&!PULIH){PULIH=true;tampilLogin()}});
 
-async function mulai(){const {data:{session}}=await sb.auth.getSession();if(!session){tampilLogin();splash(false);return}
+async function mulai(){const {data:{session}}=await sb.auth.getSession();
+ if(PULIH&&!session){PULIH=false;bersihkanUrl();tampilLogin();lupa=true;setMode();$('#lErr').textContent='Link reset sudah tidak berlaku. Minta link baru di bawah.';return}
+ if(PULIH){tampilLogin();$('#lPass').focus();return}
+ if(!session){tampilLogin();splash(false);if(LINKERR&&!mulai.sudah){bersihkanUrl();lupa=true;setMode();$('#lErr').textContent=LINKERR}mulai.sudah=1;return}
+ if(/access_token=/.test(location.hash))bersihkanUrl();
  UID=session.user.id;
  try{const a=await q(sb.from('admin').select('*').eq('id',UID).maybeSingle());
   if(a){role='admin';A=a;tab='setuju'}
@@ -323,7 +366,7 @@ async function mulai(){const {data:{session}}=await sb.auth.getSession();if(!ses
   await muat();$('#view').innerHTML='';render();masuk()}catch(x){tampilLogin();$('#lErr').textContent=pesan(x)}}
 function kerangka(){return '<div class="sk" style="height:46px;margin-bottom:14px"></div>'+[1,2,3,4].map(()=>'<div class="sk" style="height:96px;margin-bottom:10px"></div>').join('')}
 function splash(on){const s=document.getElementById('splash');if(s)s.classList.toggle('hide',!on)}
-function tampilLogin(){splash(false);role=null;V=A=null;T=[];R=[];PAY=[];$('#app').hidden=true;$('#login').hidden=false;$('#lPass').value='';daftar=false;setMode()}
+function tampilLogin(){splash(false);role=null;V=A=null;T=[];R=[];PAY=[];$('#app').hidden=true;$('#login').hidden=false;$('#lPass').value='';daftar=false;lupa=false;setMode()}
 $('#btnOut').addEventListener('click',async()=>{splash(true);$('#splash p').textContent='Keluar…';try{await sb.auth.signOut()}finally{tampilLogin()}});
 
 function masuk(){const v=$('#view');v.classList.remove('enter');void v.offsetWidth;v.classList.add('enter');clearTimeout(masuk.t);masuk.t=setTimeout(()=>v.classList.remove('enter'),700)}
