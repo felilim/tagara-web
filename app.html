@@ -192,7 +192,7 @@ a.wa{display:inline-flex;align-items:center;background:var(--mist);color:var(--i
 .q:first-of-type{border-top:0}
 .h{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;background:var(--mist);border-radius:8px;padding:3px 8px;white-space:nowrap;font-size:13px}
 .wab{background:#e7f7ee;border-radius:4px 16px 16px 16px;padding:12px 14px;max-width:420px;margin-top:8px;color:#111;box-shadow:0 1px 2px rgba(0,0,0,.08)}.wab b{display:block;margin-bottom:6px}.wab p{margin:0 0 8px;line-height:1.45;font-size:15px;white-space:pre-wrap}.wab small{color:#667781}
-.ok{color:var(--green);font-weight:600;font-size:14px}.stop{color:var(--red);font-weight:600;font-size:14px}
+.balas{background:#fff8e6;border:1px solid #f3d58a;border-radius:12px;padding:10px 12px;margin-top:10px}.balas.sudah{background:var(--card,#fff);border-color:var(--line)}.balas p{margin:4px 0 0;white-space:pre-wrap;word-break:break-word}.balas .hint{margin-top:6px;font-size:13px;font-weight:600;color:#8a5a00}.box .badge{position:static;display:inline-block;vertical-align:middle;margin-left:6px}.ok{color:var(--green);font-weight:600;font-size:14px}.stop{color:var(--red);font-weight:600;font-size:14px}
 .bubble{background:var(--mist);border-radius:4px 14px 14px 14px;padding:10px 12px;font-size:14px;margin-top:6px;white-space:pre-wrap}
 .pk{display:grid;gap:10px}
 .pcard{border:2px solid var(--line);border-radius:16px;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;background:var(--card)}
@@ -302,7 +302,7 @@ const ICON={tagihan:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 1
  setuju:'<path d="M4 12l5 5L20 6"/>',vendor:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M16 4a3.5 3.5 0 0 1 0 7M18 14c2.5.5 4 2.5 4 6"/>',ringkasan:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',atur:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>'};
 const ico=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]||''}</svg>`;
 
-let role=null,UID=null,V=null,A=null,T=[],R=[],PAY=[],VENDORS=[],ADMINS=[],PAKAI=[],PAKET={},REK={bank:'-',no_rek:'-',atas_nama:'-'};
+let role=null,UID=null,V=null,A=null,T=[],R=[],B=[],PAY=[],VENDORS=[],ADMINS=[],PAKAI=[],PAKET={},REK={bank:'-',no_rek:'-',atas_nama:'-'};
 let tab='tagihan',filter='tagih';
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),3000)}
 const ERR={'Invalid login credentials':'Email atau kata sandi salah.','Email not confirmed':'Email belum dikonfirmasi. Cek kotak masuk email Anda.','User already registered':'Email ini sudah terdaftar. Silakan masuk.'};
@@ -379,8 +379,8 @@ function masuk(){const v=$('#view');v.classList.remove('enter');void v.offsetWid
 async function muatUmum(){const [pk,rk]=await Promise.all([q(sb.from('paket').select('*')),q(sb.from('pengaturan').select('*').eq('id',1).maybeSingle())]);
  PAKET={};pk.forEach(p=>PAKET[p.kode]=p);if(rk)REK=rk}
 async function muat(){try{await muatUmum();
- if(role==='vendor'){const [v,t,r,p]=await Promise.all([q(sb.from('vendor').select('*').eq('id',UID).single()),q(sb.from('tagihan').select('*').order('jatuh_tempo')),
-   q(sb.from('pengingat').select('*').order('dibuat',{ascending:false}).limit(50)),q(sb.from('pembayaran').select('*').order('dibuat',{ascending:false}).limit(20))]);V=v;T=t;R=r;PAY=p}
+ if(role==='vendor'){const [v,t,r,p,bl]=await Promise.all([q(sb.from('vendor').select('*').eq('id',UID).single()),q(sb.from('tagihan').select('*').order('jatuh_tempo')),
+   q(sb.from('pengingat').select('*').order('dibuat',{ascending:false}).limit(50)),q(sb.from('pembayaran').select('*').order('dibuat',{ascending:false}).limit(20)),sb.from('balasan').select('*').order('dibuat',{ascending:false}).limit(50).then(x=>x.data||[],()=>[])]);V=v;T=t;R=r;PAY=p;B=bl}
  else{const [p,v,a,u]=await Promise.all([q(sb.from('pembayaran').select('*, vendor(nama,email)').order('dibuat',{ascending:false}).limit(200)),q(sb.from('vendor').select('*').order('aktif_sampai')),
    q(sb.from('admin').select('*')),q(sb.from('pakai_bulanan').select('*').eq('bulan',ym()))]);PAY=p;VENDORS=v;ADMINS=a;PAKAI=u;
    A=a.find(x=>x.id===UID)||A}}catch(x){toast(pesan(x))}}
@@ -398,6 +398,12 @@ const pesanResmi=(o)=>`Halo ${o.nama||'Bapak/Ibu'}, ini pengingat dari ${o.usaha
 const gelembung=teks=>`<div class="wab"><b>Pengingat Tagihan</b><p>${esc(teks)}</p><small>Pesan otomatis via Tagara</small></div>`;
 const STWA={sent:['Terkirim','ok'],delivered:['Sampai','ok'],read:['Dibaca','ok'],failed:['Gagal','stop']};
 const alasanGagal=r=>{const i=String(r.info_wa||'');if(/131026|131021/.test(i))return 'Nomor pelanggan tidak memakai WhatsApp atau tidak bisa menerima pesan.';if(/131049|131048/.test(i))return 'Ditahan WhatsApp untuk menjaga kualitas. Akan dicoba lagi besok.';if(/131047/.test(i))return 'Di luar jendela 24 jam.';if(i)return 'Alasan: '+i;const m=String(r.isi||'').match(/\[GAGAL\]\s*(.*)$/);return m?'Alasan: '+m[1]:'Akan dicoba lagi pada jadwal berikutnya.'};
+const belumBaca=()=>B.filter(x=>!x.dibaca);
+const bilangBayar=s=>/(sudah|udah|udh|sdh|dah|telah)\s*(di)?\s*(bayar|transfer|tf|trf|lunas)|bukti\s*(transfer|tf|bayar)|\[foto\]/i.test(String(s||''));
+const kartuBalas=(x,ringkas)=>{const t=T.find(y=>y.id===x.tagihan_id),ph=x.dari,ph2=phone(t&&t.wa)||ph;
+ return `<div class="balas${x.dibaca?' sudah':''}"><div class="meta">${esc(x.nama_wa||t&&t.nama||'+'+ph)}${t&&!ringkas?' · '+esc(t.no_inv||t.nama)+' '+esc(rp(t.jumlah)):''} · ${esc(fmtT(x.dibuat))}</div>
+ <p>${esc(x.isi||'')}</p>${bilangBayar(x.isi)&&t&&t.status!=='lunas'?'<div class="hint">Pelanggan bilang sudah membayar. Cek mutasi rekening, lalu tandai lunas.</div>':''}
+ ${ringkas?'':`<div class="row" style="margin:8px 0 0">${t&&t.status!=='lunas'?`<button type="button" class="pri" data-paid="${esc(t.id)}" data-baca="${x.id}">Tandai lunas</button>`:t?'<span class="ok">Sudah lunas</span>':''}<a class="wa" href="https://wa.me/${esc(ph2)}" target="_blank" rel="noopener" data-baca="${x.id}">Balas di WA saya</a>${x.dibaca?'':`<button type="button" data-baca="${x.id}">Tandai dibaca</button>`}</div>`}</div>`};
 const aktif=v=>!!v.aktif_sampai&&days(v.aktif_sampai)>=0;
 const pk=k=>PAKET[k]||{nama:k,harga:0,kuota:100};
 const pending=()=>PAY.filter(p=>p.status==='menunggu');
@@ -410,8 +416,8 @@ function antrean(){const out=[],J=(V.jadwal||[]).map(Number);
 const VT=[['tagihan','Tagihan'],['otomatis','Otomatis'],['paket','Paket'],['pengaturan','Atur']];
 const AT=[['setuju','Persetujuan'],['vendor','Vendor'],['ringkasan','Ringkasan'],['atur','Atur']];
 function render(){if(!role)return;
- const tb=role==='admin'?AT.filter(([k])=>k!=='ringkasan'||A.peran==='pemilik'):VT,np=role==='admin'?pending().length:0;
- $('#tabs').innerHTML=tb.map(([k,l])=>`<button type="button" data-tab="${k}" aria-current="${k===tab}">${ico(k)}${l}${k==='setuju'&&np?`<span class="badge">${np}</span>`:''}</button>`).join('');
+ const tb=role==='admin'?AT.filter(([k])=>k!=='ringkasan'||A.peran==='pemilik'):VT,np=role==='admin'?pending().length:0,nb=role==='vendor'?belumBaca().length:0;
+ $('#tabs').innerHTML=tb.map(([k,l])=>`<button type="button" data-tab="${k}" aria-current="${k===tab}">${ico(k)}${l}${k==='setuju'&&np?`<span class="badge">${np}</span>`:''}${k==='otomatis'&&nb?`<span class="badge">${nb}</span>`:''}</button>`).join('');
  role==='admin'?heroAdmin():heroVendor();
  ({tagihan:vTagihan,otomatis:vOto,paket:vPaket,pengaturan:vSet,setuju:aSetuju,vendor:aVendor,ringkasan:aRingkas,atur:aAtur}[tab]||(()=>{}))()}
 
@@ -432,9 +438,10 @@ function heroAdmin(){const np=pending().length,va=VENDORS.filter(aktif).length,m
 // ----- vendor: tagihan -----
 const FIL=[['tagih','Perlu ditagih'],['telat','Terlambat'],['belum','Belum jatuh tempo'],['lunas','Lunas'],['semua','Semua']];
 function vTagihan(){const v=$('#view');
- if(!v.querySelector('#list')){v.innerHTML=`<button type="button" class="pri" id="btnAdd" style="width:100%;margin-bottom:12px">+ Tagihan baru</button><div class="tools"><div class="chips" id="chips"></div><input id="q" class="search" type="search" placeholder="Cari pelanggan atau no. invoice" aria-label="Cari"></div><div class="list" id="list"></div>`;
+ if(!v.querySelector('#list')){v.innerHTML=`<button type="button" class="pri" id="btnAdd" style="width:100%;margin-bottom:12px">+ Tagihan baru</button><div class="tools"><div class="chips" id="chips"></div><input id="q" class="search" type="search" placeholder="Cari pelanggan atau no. invoice" aria-label="Cari"></div><div id="bBan"></div><div class="list" id="list"></div>`;
   $('#q').addEventListener('input',vTagihan);$('#btnAdd').addEventListener('click',()=>openInv())}
  $('#chips').innerHTML=FIL.map(([k,l])=>`<button type="button" class="chip" data-f="${k}" aria-pressed="${k===filter}">${l}</button>`).join('');
+ const nb=belumBaca().length;$('#bBan').innerHTML=nb?`<div class="banner" style="margin-bottom:12px"><span><b>${nb} balasan baru</b> dari pelanggan</span><button type="button" class="pri" data-tab="otomatis">Lihat</button></div>`:'';
  const qq=$('#q').value.trim().toLowerCase();
  const rs=T.filter(t=>{const s=status(t);
   if(filter==='tagih'&&!['telat','hariini','segera'].includes(s))return false;if(filter==='telat'&&s!=='telat')return false;
@@ -442,16 +449,18 @@ function vTagihan(){const v=$('#view');
   return !qq||(t.nama+' '+(t.no_inv||'')+' '+(t.ket||'')).toLowerCase().includes(qq)})
   .sort((a,b)=>filter==='lunas'?String(b.tgl_lunas||'').localeCompare(String(a.tgl_lunas||'')):String(a.jatuh_tempo).localeCompare(String(b.jatuh_tempo)));
  if(!rs.length){$('#list').innerHTML=`<div class="empty">${T.length?(filter==='tagih'?'Tidak ada yang perlu ditagih sekarang. Aman!':'Tidak ada tagihan di daftar ini.'):'Belum ada tagihan. Tekan <b>+ Tagihan baru</b> untuk mulai.'}</div>`;return}
- $('#list').innerHTML=rs.map(t=>{const s=status(t),ph=phone(t.wa),n=R.filter(r=>r.tagihan_id===t.id).length;
+ $('#list').innerHTML=rs.map(t=>{const s=status(t),ph=phone(t.wa),n=R.filter(r=>r.tagihan_id===t.id).length,bb=B.find(x=>x.tagihan_id===t.id&&!x.dibaca);
   return `<article class="inv ${s}"><div><h3>${esc(t.nama)}<span class="cap c-${s}">${esc(capTxt(t))}</span></h3>
   <div class="meta">${esc(t.no_inv||'Tanpa no. invoice')} · tempo ${esc(fmtD(t.jatuh_tempo))}${n?` · ${n}× diingatkan`:''}${s==='lunas'?' · dibayar '+esc(fmtD(t.tgl_lunas)):''}${!ph&&s!=='lunas'?' · <b>no. WA kosong</b>':''}</div></div>
-  <div class="amt">${esc(rp(t.jumlah))}</div>
+  <div class="amt">${esc(rp(t.jumlah))}</div>${bb?`<div style="grid-column:1/-1">${kartuBalas(bb,true)}</div>`:''}
   <div class="row">${s!=='lunas'?`<button type="button" class="pri" data-paid="${esc(t.id)}">Tandai lunas</button>${ph?`<a class="wa" href="https://wa.me/${esc(ph)}?text=${esc(encodeURIComponent(msg(t)))}" target="_blank" rel="noopener">Kirim manual</a>`:''}`:`<button type="button" data-unpaid="${esc(t.id)}">Batalkan lunas</button>`}<button type="button" data-edit="${esc(t.id)}">Ubah</button></div></article>`}).join('')}
 
 // ----- vendor: otomatis -----
 function vOto(){const qa=antrean(),ak=aktif(V);let sisa=V.lebih?Infinity:Math.max(0,pk(V.paket).kuota-(Number(V.terpakai)||0));
  const nm=id=>(T.find(t=>t.id===id)||{}).nama||'(tagihan terhapus)';
- $('#view').innerHTML=`<div class="box"><h2>${!ak?'Berhenti: masa aktif habis':V.otomatis?'Pengingat otomatis menyala':'Pengingat otomatis mati'}</h2>
+ const bl=B.filter(x=>x.vendor_id===UID).slice(0,20);
+ $('#view').innerHTML=`<div class="box" id="boxBalas"><h2>Balasan pelanggan${belumBaca().length?` <span class="badge">${belumBaca().length} baru</span>`:''}</h2>${bl.length?bl.map(x=>kartuBalas(x,false)).join(''):'<p class="meta" style="margin:0">Belum ada balasan. Kalau pelanggan membalas pesan pengingat, isinya muncul di sini dan pelanggan otomatis diberi nomor WA Anda.</p>'}</div>
+ <div class="box"><h2>${!ak?'Berhenti: masa aktif habis':V.otomatis?'Pengingat otomatis menyala':'Pengingat otomatis mati'}</h2>
   <p class="meta" style="margin:0">Setiap hari jam 08.00 WIB, Tagara mengirim WhatsApp ke pelanggan sesuai jadwal <b>${(V.jadwal||[]).map(Number).sort((a,b)=>a-b).map(hL).join(', ')||'-'}</b>, atas nama <b>${esc(V.nama)}</b>. Berhenti sendiri saat tagihan lunas.</p></div>
  <div class="box"><h2>Akan dikirim berikutnya</h2>${qa.length?qa.map(({t,d})=>{const ok=ak&&V.otomatis&&sisa-->0;return `<div class="q"><span class="h">${esc(hL(d))}</span><div><b>${esc(t.nama)}</b> <span class="meta">· ${esc(rp(t.jumlah))}</span> · <span class="${ok?'ok':'stop'}">${ok?'Siap kirim':!ak?'Tertahan: masa aktif habis':!V.otomatis?'Otomatis dimatikan':'Tertahan: kuota habis'}</span>${gelembung(pesanResmi({nama:t.nama,usaha:V.nama,no:t.no_inv,jumlah:t.jumlah,telat:-days(t.jatuh_tempo),jt:t.jatuh_tempo,rek:V.rekening}))}</div></div>`}).join(''):'<p class="meta">Tidak ada pengingat yang perlu dikirim.</p>'}</div>
  <div class="box"><h2>Riwayat terkirim</h2>${R.length?R.map(r=>`<div class="q"><span class="h">${esc(hL(r.offset_hari))}</span><div><b>${esc(nm(r.tagihan_id))}</b> <span class="meta">· ${esc(fmtT(r.dibuat))}</span> · ${(()=>{const st=STWA[r.status_wa]||(r.status==='gagal'?STWA.failed:STWA.sent);return `<span class="${st[1]}">${st[0]}</span>`})()}${r.status==='gagal'||r.status_wa==='failed'?`<div class="meta">${esc(alasanGagal(r))}</div>`:''}</div></div>`).join(''):'<p class="meta">Belum ada pesan otomatis yang terkirim.</p>'}</div>`}
@@ -590,6 +599,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,a')
   if(d.f){filter=d.f;vTagihan();masuk()}
   if(d.edit)openInv(d.edit);
   if(d.paid||d.unpaid){b.disabled=true;const kartu=b.closest('.inv');if(kartu&&filter!=='semua')kartu.classList.add('keluar');try{await q(sb.from('tagihan').update(d.paid?{status:'lunas',tgl_lunas:today()}:{status:'belum',tgl_lunas:null}).eq('id',d.paid||d.unpaid));toast(d.paid?'Lunas — pengingat berhenti':'Dikembalikan ke belum lunas');segarkan()}catch(x){toast(pesan(x));b.disabled=false}}
+  if(d.baca){const id=Number(d.baca),x=B.find(y=>y.id===id);if(x&&!x.dibaca){x.dibaca=true;try{await q(sb.from('balasan').update({dibaca:true}).eq('id',id))}catch(e){}if(!d.paid){render()}}}
   if(d.buy)buatBayar(d.buy);
   if(d.lanjut){const r=PAY.find(x=>x.id===d.lanjut);if(r)bukaBayar(r)}
   if(d.batal){try{await q(sb.from('pembayaran').delete().eq('id',d.batal));toast('Pembayaran dibatalkan');segarkan()}catch(x){toast(pesan(x))}}}
