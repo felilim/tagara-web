@@ -191,6 +191,7 @@ a.wa{display:inline-flex;align-items:center;background:var(--mist);color:var(--i
 .q{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:start;padding:12px 0;border-top:1px solid var(--line)}
 .q:first-of-type{border-top:0}
 .h{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;background:var(--mist);border-radius:8px;padding:3px 8px;white-space:nowrap;font-size:13px}
+.wab{background:#e7f7ee;border-radius:4px 16px 16px 16px;padding:12px 14px;max-width:420px;margin-top:8px;color:#111;box-shadow:0 1px 2px rgba(0,0,0,.08)}.wab b{display:block;margin-bottom:6px}.wab p{margin:0 0 8px;line-height:1.45;font-size:15px;white-space:pre-wrap}.wab small{color:#667781}
 .ok{color:var(--green);font-weight:600;font-size:14px}.stop{color:var(--red);font-weight:600;font-size:14px}
 .bubble{background:var(--mist);border-radius:4px 14px 14px 14px;padding:10px 12px;font-size:14px;margin-top:6px;white-space:pre-wrap}
 .pk{display:grid;gap:10px}
@@ -390,6 +391,13 @@ const status=t=>{if(t.status==='lunas')return 'lunas';const d=days(t.jatuh_tempo
 const capTxt=t=>{const s=status(t),d=days(t.jatuh_tempo);return {telat:'TELAT '+(-d)+' HARI',hariini:'JATUH TEMPO HARI INI',segera:d+' HARI LAGI',lunas:'LUNAS',belum:'BELUM JATUH TEMPO'}[s]};
 const msg=t=>{const tp=(-days(t.jatuh_tempo))>0?V.t2:V.t1;const m={nama:t.nama,no:t.no_inv||'-',jumlah:rp(t.jumlah),jatuh_tempo:fmtD(t.jatuh_tempo),hari:Math.max(0,-days(t.jatuh_tempo)),usaha:V.nama,rekening:V.rekening||'-',ket:t.ket||''};
  return String(tp||'').replace(/\{(\w+)\}/g,(x,k)=>k in m?m[k]:x)};
+const rpWa=n=>'Rp'+Math.round(Number(n)||0).toLocaleString('id-ID');
+const tglP=s=>{const d=pd(s);return d?d.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}):'-'};
+const ketWaktu=(telat,jt)=>telat<0?`akan jatuh tempo pada ${tglP(jt)}`:telat===0?`jatuh tempo hari ini, ${tglP(jt)}`:`sudah lewat ${telat} hari dari jatuh tempo (${tglP(jt)})`;
+const pesanResmi=(o)=>`Halo ${o.nama||'Bapak/Ibu'}, ini pengingat dari ${o.usaha||'kami'}. Tagihan ${o.no?'nomor '+o.no:'Anda'} sebesar ${rpWa(o.jumlah)} ${ketWaktu(o.telat,o.jt)}. Pembayaran dapat ditransfer ke ${o.rek||'rekening yang biasa digunakan'}. Jika sudah membayar, mohon abaikan pesan ini. Terima kasih.`;
+const gelembung=teks=>`<div class="wab"><b>Pengingat Tagihan</b><p>${esc(teks)}</p><small>Pesan otomatis via Tagara</small></div>`;
+const STWA={sent:['Terkirim','ok'],delivered:['Sampai','ok'],read:['Dibaca','ok'],failed:['Gagal','stop']};
+const alasanGagal=r=>{const i=String(r.info_wa||'');if(/131026|131021/.test(i))return 'Nomor pelanggan tidak memakai WhatsApp atau tidak bisa menerima pesan.';if(/131049|131048/.test(i))return 'Ditahan WhatsApp untuk menjaga kualitas. Akan dicoba lagi besok.';if(/131047/.test(i))return 'Di luar jendela 24 jam.';if(i)return 'Alasan: '+i;const m=String(r.isi||'').match(/\[GAGAL\]\s*(.*)$/);return m?'Alasan: '+m[1]:'Akan dicoba lagi pada jadwal berikutnya.'};
 const aktif=v=>!!v.aktif_sampai&&days(v.aktif_sampai)>=0;
 const pk=k=>PAKET[k]||{nama:k,harga:0,kuota:100};
 const pending=()=>PAY.filter(p=>p.status==='menunggu');
@@ -445,8 +453,8 @@ function vOto(){const qa=antrean(),ak=aktif(V);let sisa=V.lebih?Infinity:Math.ma
  const nm=id=>(T.find(t=>t.id===id)||{}).nama||'(tagihan terhapus)';
  $('#view').innerHTML=`<div class="box"><h2>${!ak?'Berhenti: masa aktif habis':V.otomatis?'Pengingat otomatis menyala':'Pengingat otomatis mati'}</h2>
   <p class="meta" style="margin:0">Setiap hari jam 08.00 WIB, Tagara mengirim WhatsApp ke pelanggan sesuai jadwal <b>${(V.jadwal||[]).map(Number).sort((a,b)=>a-b).map(hL).join(', ')||'-'}</b>, atas nama <b>${esc(V.nama)}</b>. Berhenti sendiri saat tagihan lunas.</p></div>
- <div class="box"><h2>Akan dikirim berikutnya</h2>${qa.length?qa.map(({t,d})=>{const ok=ak&&V.otomatis&&sisa-->0;return `<div class="q"><span class="h">${esc(hL(d))}</span><div><b>${esc(t.nama)}</b> <span class="meta">· ${esc(rp(t.jumlah))}</span> · <span class="${ok?'ok':'stop'}">${ok?'Siap kirim':!ak?'Tertahan: masa aktif habis':!V.otomatis?'Otomatis dimatikan':'Tertahan: kuota habis'}</span><div class="bubble">${esc(msg(t))}</div></div></div>`}).join(''):'<p class="meta">Tidak ada pengingat yang perlu dikirim.</p>'}</div>
- <div class="box"><h2>Riwayat terkirim</h2>${R.length?R.map(r=>`<div class="q"><span class="h">${esc(hL(r.offset_hari))}</span><div><b>${esc(nm(r.tagihan_id))}</b> <span class="meta">· ${esc(fmtT(r.dibuat))}</span> · <span class="${r.status==='gagal'?'stop':'ok'}">${r.status==='gagal'?'Gagal':'Terkirim'}</span></div></div>`).join(''):'<p class="meta">Belum ada pesan otomatis yang terkirim.</p>'}</div>`}
+ <div class="box"><h2>Akan dikirim berikutnya</h2>${qa.length?qa.map(({t,d})=>{const ok=ak&&V.otomatis&&sisa-->0;return `<div class="q"><span class="h">${esc(hL(d))}</span><div><b>${esc(t.nama)}</b> <span class="meta">· ${esc(rp(t.jumlah))}</span> · <span class="${ok?'ok':'stop'}">${ok?'Siap kirim':!ak?'Tertahan: masa aktif habis':!V.otomatis?'Otomatis dimatikan':'Tertahan: kuota habis'}</span>${gelembung(pesanResmi({nama:t.nama,usaha:V.nama,no:t.no_inv,jumlah:t.jumlah,telat:-days(t.jatuh_tempo),jt:t.jatuh_tempo,rek:V.rekening}))}</div></div>`}).join(''):'<p class="meta">Tidak ada pengingat yang perlu dikirim.</p>'}</div>
+ <div class="box"><h2>Riwayat terkirim</h2>${R.length?R.map(r=>`<div class="q"><span class="h">${esc(hL(r.offset_hari))}</span><div><b>${esc(nm(r.tagihan_id))}</b> <span class="meta">· ${esc(fmtT(r.dibuat))}</span> · ${(()=>{const st=STWA[r.status_wa]||(r.status==='gagal'?STWA.failed:STWA.sent);return `<span class="${st[1]}">${st[0]}</span>`})()}${r.status==='gagal'||r.status_wa==='failed'?`<div class="meta">${esc(alasanGagal(r))}</div>`:''}</div></div>`).join(''):'<p class="meta">Belum ada pesan otomatis yang terkirim.</p>'}</div>`}
 
 // ----- vendor: paket -----
 function vPaket(){const pn=pending()[0],tolak=PAY[0]&&PAY[0].status==='ditolak'?PAY[0]:null,kode=Object.keys(PAKET).sort((a,b)=>PAKET[a].harga-PAKET[b].harga);
@@ -490,15 +498,18 @@ function pasangSandi(){$('#fPw').addEventListener('submit',async e=>{e.preventDe
 function vSet(){if($('#fSet'))return;const J=(V.jadwal||[]).map(Number);
  $('#view').innerHTML=`<form id="fSet" novalidate><div class="box"><h2>Usaha &amp; WhatsApp</h2>
   <div class="f"><label for="sNama">Nama usaha (tampil di WhatsApp)</label><input id="sNama" value="${esc(V.nama)}"></div>
-  <div class="f"><label for="sWa">No. WhatsApp bisnis</label><input id="sWa" inputmode="tel" value="${esc(V.wa)}"></div>
+  <div class="f"><label for="sWa">No. WhatsApp Anda (untuk dihubungi pelanggan)</label><input id="sWa" inputmode="tel" value="${esc(V.wa)}"></div>
   <div class="f"><label for="sRek">Info pembayaran untuk pelanggan</label><input id="sRek" value="${esc(V.rekening)}" placeholder="BCA 1234567890 a.n. Usaha Anda"></div>
-  <p class="meta" style="margin:0">Status WhatsApp: <b>belum terhubung</b> (aktif setelah Tagara disetujui Meta).</p></div>
+  <p class="meta" style="margin:0">Pengingat otomatis dikirim dari <b>nomor WhatsApp resmi Tagara</b>, dengan nama usaha Anda di dalam pesan.</p></div>
+ <div class="box"><h2>Contoh pesan otomatis</h2><p class="meta" style="margin:0 0 10px">Format pesan resmi yang disetujui WhatsApp. Nama usaha dan info pembayaran mengikuti isian di atas.</p><div id="sPrev"></div></div>
  <div class="box"><h2>Jadwal pengingat</h2><label class="sw"><input type="checkbox" id="sOto" ${V.otomatis?'checked':''}> Kirim pengingat otomatis</label>
   <p class="meta" style="margin:4px 0 8px">Maksimal 5 waktu, dihitung dari jatuh tempo.</p>
   <div class="jd">${OPSI.map(d=>`<label><input type="checkbox" name="jd" value="${d}" ${J.includes(d)?'checked':''}> ${hL(d)}</label>`).join('')}</div></div>
- <div class="box"><h2>Isi pesan</h2><div class="f"><label for="sT1">Sebelum &amp; saat jatuh tempo</label><textarea id="sT1">${esc(V.t1)}</textarea></div>
+ <div class="box"><h2>Pesan kirim manual</h2><p class="meta" style="margin:0 0 10px">Dipakai saat Anda menekan tombol <b>Kirim manual</b> di tagihan, terkirim dari WhatsApp Anda sendiri. Pesan otomatis tidak memakai teks ini.</p><div class="f"><label for="sT1">Sebelum &amp; saat jatuh tempo</label><textarea id="sT1">${esc(V.t1)}</textarea></div>
   <div class="f"><label for="sT2">Sudah terlambat</label><textarea id="sT2">${esc(V.t2)}</textarea><small>Kode: {nama} {no} {jumlah} {jatuh_tempo} {hari} {usaha} {rekening} {ket}</small></div></div>
  <p class="err" id="eSet"></p><button class="pri" type="submit" style="width:100%;margin-bottom:12px">Simpan pengaturan</button></form>${formSandi()}`;
+ const prev=()=>{$('#sPrev').innerHTML=gelembung(pesanResmi({nama:'Bu Rina',usaha:$('#sNama').value.trim()||V.nama,no:'INV-024',jumlah:1250000,telat:-3,jt:new Date(Date.now()+3*864e5).toISOString().slice(0,10),rek:$('#sRek').value.trim()}))};
+ prev();$('#sNama').addEventListener('input',prev);$('#sRek').addEventListener('input',prev);
  document.querySelectorAll('[name=jd]').forEach(c=>c.addEventListener('change',()=>{if(document.querySelectorAll('[name=jd]:checked').length>5){c.checked=false;toast('Maksimal 5 jadwal')}}));
  $('#fSet').addEventListener('submit',async e=>{e.preventDefault();const nama=$('#sNama').value.trim();if(!nama){$('#eSet').textContent='Nama usaha wajib diisi.';return}
   const u={nama,wa:$('#sWa').value.trim(),rekening:$('#sRek').value.trim(),otomatis:$('#sOto').checked,jadwal:[...document.querySelectorAll('[name=jd]:checked')].map(c=>Number(c.value)),t1:$('#sT1').value||V.t1,t2:$('#sT2').value||V.t2};
