@@ -298,6 +298,8 @@ const days=s=>{const a=pd(s),b=pd(today());return a?Math.round((a-b)/864e5):0};
 const phone=s=>{let p=String(s||'').replace(/\D/g,'');if(p.startsWith('0'))p='62'+p.slice(1);else if(p.startsWith('8'))p='62'+p;return p};
 const waOk=s=>{const p=phone(s);return p.length>=10&&p.length<=15?p:''};
 const nomorMati=t=>{const p=phone(t.wa);return RA.some(r=>r.tagihan_id===t.id&&/^131026\b/.test(String(r.info_wa||''))&&(!r.ke||r.ke===p))};
+const plusHari=(s0,n)=>{const d=pd(s0)||pd(today());d.setDate(d.getDate()+n);return ds(d)};
+const estAktif=()=>plusHari(aktif(V)?V.aktif_sampai:today(),30);
 const hL=d=>d<0?'H'+d:d===0?'Hari H':'H+'+d;
 const OPSI=[-7,-3,-1,0,1,3,7,14,30],BIAYA=396,LEBIH=700;
 const ICON={tagihan:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',otomatis:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',paket:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',pengaturan:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',
@@ -474,11 +476,13 @@ function vPaket(){const pn=pending()[0],tolak=PAY[0]&&PAY[0].status==='ditolak'?
  $('#view').innerHTML=`<div class="box"><h2>Status langganan</h2>
   <div class="mrow"><span>Paket</span><b>${esc(pk(V.paket).nama)}${V.trial?' (uji coba)':''}</b></div>
   <div class="mrow"><span>Aktif sampai</span><b>${esc(fmtD(V.aktif_sampai))} <span class="cap c-${aktif(V)?'aktif':'habis'}">${aktif(V)?'AKTIF':'HABIS'}</span></b></div>
+  ${V.trial&&aktif(V)?`<div class="mrow"><span>Sisa uji coba</span><b>${days(V.aktif_sampai)} hari</b></div>`:''}
   <div class="mrow"><span>Pesan terpakai</span><b>${Number(V.terpakai)||0} / ${pk(V.paket).kuota}</b></div></div>
  ${pn?`<div class="box" style="border-color:var(--amber)"><h2>${pn.bukti_path?'Menunggu konfirmasi admin':'Belum kirim bukti transfer'}</h2><p class="meta" style="margin:0 0 10px">Paket ${esc(pk(pn.paket).nama)} · ${esc(rp(pn.nominal))} · berita <b>${esc(pn.kode)}</b> · ${esc(fmtT(pn.dibuat))}</p>
   <div class="row" style="margin:0">${pn.bukti_path?'':`<button type="button" class="pri" data-lanjut="${esc(pn.id)}">Lanjut kirim bukti</button>`}<button type="button" class="danger" data-batal="${esc(pn.id)}">Batalkan</button></div></div>`:''}
  ${tolak&&!pn?`<div class="box" style="border-color:var(--red)"><h2>Pembayaran ditolak</h2><p style="margin:0 0 4px">${esc(tolak.alasan||'Tanpa keterangan')}</p><p class="meta" style="margin:0">Silakan buat pembayaran baru dengan bukti yang benar.</p></div>`:''}
  <h2 style="font-size:20px;margin:18px 0 10px">${aktif(V)&&!V.trial?'Perpanjang atau ganti paket':'Pilih paket'}</h2>
+ ${pn?'':aktif(V)?`<p class="meta" style="margin:-4px 0 12px">${V.trial?`Bayar sekarang tidak rugi: sisa uji coba <b>${days(V.aktif_sampai)} hari</b> tetap Anda pakai, lalu paket 30 hari dimulai setelahnya.`:'Perpanjangan disambung dari masa aktif sekarang, jadi tidak ada hari yang hilang.'} Aktif sampai <b>${esc(fmtD(estAktif()))}</b> setelah pembayaran dikonfirmasi.</p>`:`<p class="meta" style="margin:-4px 0 12px">Paket aktif 30 hari sejak pembayaran dikonfirmasi.</p>`}
  <div class="pk">${kode.map(k=>{const x=PAKET[k];return `<div class="pcard ${k===V.paket?'on':''}"><div><b style="font-size:18px">${esc(x.nama)}</b><div class="meta">${x.kuota} pesan otomatis / 30 hari · biaya WhatsApp sudah termasuk</div></div><div class="num">${rp(x.harga)}</div>
   <div style="grid-column:1/-1">${pn?'':`<button type="button" ${k===V.paket?'class="pri"':''} data-buy="${esc(k)}" style="width:100%;margin-top:8px">${k===V.paket?(V.trial?'Bayar '+esc(x.nama):'Perpanjang '+esc(x.nama)):'Pilih '+esc(x.nama)}</button>`}</div></div>`}).join('')}</div>
  <p class="meta" style="margin-top:12px">Kalau kuota habis sebelum masa aktif selesai, pengingat otomatis berhenti sampai Anda perpanjang atau naik paket. Tombol <b>Kirim manual</b> tetap bisa dipakai.</p>`}
@@ -486,7 +490,7 @@ function vPaket(){const pn=pending()[0],tolak=PAY[0]&&PAY[0].status==='ditolak'?
 let payRow=null,proof=null;
 async function buatBayar(k){try{const r=await q(sb.from('pembayaran').insert({paket:k}).select().single());PAY.unshift(r);bukaBayar(r)}catch(x){toast(pesan(x))}}
 function bukaBayar(r){payRow=r;proof=null;$('#pT').textContent='Bayar paket '+pk(r.paket).nama;$('#pFile').value='';$('#pPrev').hidden=true;$('#pErr').textContent='';
- $('#pKv').innerHTML=[['Nominal',rp(r.nominal),String(r.nominal)],['Bank',REK.bank],['No. rekening',REK.no_rek,REK.no_rek],['Atas nama',REK.atas_nama],['Berita transfer',r.kode,r.kode]].map(([a,b,c])=>`<span>${a}</span><b>${esc(b)}</b>${c?`<button type="button" data-copy="${esc(c)}">Salin</button>`:'<i></i>'}`).join('');
+ $('#pKv').innerHTML=[['Nominal',rp(r.nominal),String(r.nominal)],['Bank',REK.bank],['No. rekening',REK.no_rek,REK.no_rek],['Atas nama',REK.atas_nama],['Berita transfer',r.kode,r.kode],['Aktif sampai',fmtD(estAktif())+(V.trial&&aktif(V)?' (sisa uji coba tetap dipakai)':''),'']].map(([a,b,c])=>`<span>${a}</span><b>${esc(b)}</b>${c?`<button type="button" data-copy="${esc(c)}">Salin</button>`:'<i></i>'}`).join('');
  $('#dlgPay').showModal()}
 async function shrink(file){const url=URL.createObjectURL(file);try{const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url});
  let w=img.naturalWidth,h=img.naturalHeight;const m=1400/Math.max(w,h);if(m<1){w=Math.round(w*m);h=Math.round(h*m)}
