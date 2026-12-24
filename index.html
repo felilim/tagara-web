@@ -181,7 +181,7 @@ dialog#login.closing{animation:lift .3s cubic-bezier(.5,0,.75,0) both}
      <div class="small">Tanpa kartu kredit. Pengguna iPhone: buka versi web lalu "Tambahkan ke Layar Utama".</div>
      <div class="stats">
       <div class="card"><div class="num">08.00</div><small>pengingat terkirim tiap pagi</small></div>
-      <div class="card"><div class="num">H-3 → H+30</div><small>jadwal bebas kamu atur</small></div>
+      <div class="card"><div class="num">H-7 → H+30</div><small>jadwal bebas kamu atur</small></div>
       <div class="card"><div class="num">Rp0</div><small>biaya WA, sudah termasuk paket</small></div>
      </div>
     </div>
@@ -253,7 +253,7 @@ dialog#login.closing{animation:lift .3s cubic-bezier(.5,0,.75,0) both}
   <div class="wrap" style="max-width:860px">
    <span class="pill">TANYA JAWAB</span>
    <h2 class="sec-h" style="margin-top:16px">Yang paling sering ditanyakan.</h2>
-   <p class="lead">Masih ada pertanyaan lain? Email ke <a href="mailto:tagaraapp@gmail.com">tagaraapp@gmail.com</a>.</p>
+   <p class="lead">Masih ada pertanyaan lain? WhatsApp <a href="https://wa.me/6281383743259" target="_blank" rel="noopener">0813 8374 3259</a> atau email ke <a href="mailto:tagaraapp@gmail.com">tagaraapp@gmail.com</a>.</p>
    <details><summary>Pesan WhatsApp-nya dikirim dari nomor siapa?</summary><p>Pengingat otomatis dikirim dari nomor WhatsApp Business resmi Tagara (centang resmi menyusul), dan isi pesannya menyebut nama usaha kamu. Kalau ingin mengirim dari WhatsApp kamu sendiri, pakai tombol "Kirim manual" di setiap tagihan.</p></details>
    <details><summary>Apakah pelanggan saya perlu memasang aplikasi?</summary><p>Tidak. Pelanggan cukup menerima pesan WhatsApp seperti biasa, lalu kirim bukti bayar lewat link di pesan itu tanpa login.</p></details>
    <details><summary>Kalau pelanggan bayarnya kurang?</summary><p>Pilih "Terima sebagian" dan masukkan jumlah yang dibayar. Sisanya tercatat, dan kamu bisa pilih mau diingatkan lagi atau tidak. Kalau sampai tagihan bulan berikutnya belum dibayar, sisanya otomatis ikut jadi tunggakan di tagihan bulan itu. Kalau pelanggan bayar lebih, kelebihannya masuk saldo dan memotong tagihan bulan berikutnya.</p></details>
@@ -313,7 +313,7 @@ function show(name,animate){
  const next=document.getElementById('p-'+name);if(!next||cur===name)return;
  const prevName=cur,prev=prevName?document.getElementById('p-'+prevName):null;cur=name;
  document.querySelectorAll('.links a[data-go]').forEach(a=>{if(a.dataset.go===name)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
- document.title=(name==='beranda'?'Tagara — Tagihan tertagih otomatis lewat WhatsApp':({cara:'Cara kerja',harga:'Harga',tanya:'Tanya jawab'})[name]+' · Tagara');
+ document.title=(name==='beranda'?'Tagara — Tagihan bulanan tertagih otomatis lewat WhatsApp':({cara:'Cara kerja',harga:'Harga',tanya:'Tanya jawab'})[name]+' · Tagara');
  window.scrollTo({top:0,behavior:'instant'in window?'instant':'auto'});
  if(!prev||!animate||reduce.matches||!next.animate){if(prev)prev.classList.remove('on');next.classList.add('on');return}
  const dir=ORDER.indexOf(name)>ORDER.indexOf(prevName)?1:-1;

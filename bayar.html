@@ -62,7 +62,7 @@ async function shrink(file){const url=URL.createObjectURL(file);try{const img=aw
 async function mulai(){
  if(!kode){state('🔗','Link tidak lengkap','Buka link dari pesan WhatsApp yang Anda terima.');return}
  let t;try{t=await rpc('info_tagihan',{p_kode:kode})}catch(e){state('⚠️','Tidak bisa memuat','Periksa koneksi internet, lalu muat ulang halaman ini.');return}
- if(!t){state('🔍','Tagihan tidak ditemukan','Link ini tidak berlaku. Hubungi penjual yang mengirim tagihan.');return}
+ if(!t){state('🔍','Tagihan tidak ditemukan','Link ini tidak berlaku. Hubungi usaha yang mengirim tagihan ini.');return}
  const ini=(t.usaha||'?').split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();
  const head=`<div class="top"><div class="av">${esc(ini)}</div><div><div style="font-weight:700;font-size:17px">${esc(t.usaha)}</div><div class="muted" style="font-size:14px">Tagihan untuk ${esc(t.nama)}</div></div></div>
   <div class="card"><div class="lbl">${esc(t.ket||(t.no_inv?'No. '+t.no_inv:'Tagihan'))}</div><div class="big">${rp(t.jumlah)}</div><div style="font-size:14px;color:var(--amber)">Jatuh tempo ${esc(tgl(t.jatuh_tempo))}</div>${Number(t.dibayar)>0?`<div class="muted" style="font-size:14px;margin-top:6px">Sudah dibayar ${rp(t.dibayar)} dari ${rp(t.total)} · yang perlu dibayar sisanya</div>`:''}${Number(t.tunggakan)>0?`<div class="muted" style="font-size:14px;margin-top:6px">Termasuk tunggakan bulan sebelumnya ${rp(t.tunggakan)}</div>`:''}</div>`;

@@ -1,7 +1,7 @@
 {
   "name": "Tagara",
   "short_name": "Tagara",
-  "description": "Tagihan tertagih otomatis lewat WhatsApp",
+  "description": "Tagihan bulanan tertagih otomatis lewat WhatsApp",
   "start_url": "app.html",
   "scope": "./",
   "display": "standalone",
