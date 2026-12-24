@@ -342,7 +342,7 @@ const nomorMati=t=>{const p=phone(t.wa);return RA.some(r=>r.tagihan_id===t.id&&/
 const plusHari=(s0,n)=>{const d=pd(s0)||pd(today());d.setDate(d.getDate()+n);return ds(d)};
 const estAktif=()=>plusHari(aktif(V)?V.aktif_sampai:today(),30);
 const hL=d=>d>=1000?'Sisa':d<0?'H'+d:d===0?'Hari H':'H+'+d;
-const OPSI=[-7,-3,-1,0,1,3,7,14,30],BIAYA=396,LEBIH=700;
+const OPSI=[-7,-3,-1,0,1,3,7,14],BIAYA=396,LEBIH=700;
 const ICON={pelanggan:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><path d="M16 4a4 4 0 0 1 0 8M22 21c0-3-2-5-4-5.5"/>',tagihan:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',otomatis:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',paket:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',pengaturan:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',
  setuju:'<path d="M4 12l5 5L20 6"/>',vendor:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M16 4a3.5 3.5 0 0 1 0 7M18 14c2.5.5 4 2.5 4 6"/>',ringkasan:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',atur:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>'};
 const ico=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]||''}</svg>`;
@@ -648,7 +648,7 @@ function vSet(){if($('#fSet'))return;const J=(V.jadwal||[]).map(Number);
   <p class="meta" style="margin:0">Pengingat otomatis dikirim dari <b>nomor WhatsApp resmi Tagara</b>, dengan nama usaha Anda di dalam pesan.</p></div>
  <div class="box"><h2>Contoh pesan otomatis</h2><p class="meta" style="margin:0 0 10px">Format pesan resmi yang disetujui WhatsApp. Nama usaha dan info pembayaran mengikuti isian di atas.</p><div id="sPrev"></div></div>
  <div class="box"><h2>Jadwal pengingat</h2><label class="sw"><input type="checkbox" id="sOto" ${V.otomatis?'checked':''}> Kirim pengingat otomatis</label>
-  <p class="meta" style="margin:4px 0 8px">Maksimal 5 waktu, dihitung dari jatuh tempo.</p>
+  <p class="meta" style="margin:4px 0 8px">Maksimal 5 waktu, dihitung dari jatuh tempo. Kalau sampai tagihan bulan berikutnya dibuat masih belum lunas, sisanya ikut jadi tunggakan di tagihan itu.</p>
   <div class="jd">${OPSI.map(d=>`<label><input type="checkbox" name="jd" value="${d}" ${J.includes(d)?'checked':''}> ${hL(d)}</label>`).join('')}</div></div>
  <p class="err" id="eSet"></p><button class="pri" type="submit" style="width:100%;margin-bottom:12px">Simpan pengaturan</button></form>${formSandi()}`;
  const prev=()=>{$('#sPrev').innerHTML=gelembung(pesanResmi({nama:'Bu Rina',usaha:$('#sNama').value.trim()||V.nama,jumlah:1250000,telat:-3,jt:new Date(Date.now()+3*864e5).toISOString().slice(0,10),rek:$('#sRek').value.trim(),kode:'X7K2Q9AB3D'}))};
