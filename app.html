@@ -115,7 +115,7 @@ dialog[open]::backdrop{animation:fadein .25s ease}
 <section id="login">
  <div class="lcard">
   <h1><svg width="46" height="46" viewBox="0 0 100 100" role="img" aria-label="Logo Tagara" style="flex:none"><rect width="100" height="100" rx="26" fill="#00A862"/><path d="M22 26 H72" stroke="#fff" stroke-width="13" stroke-linecap="round" fill="none"/><path d="M47 26 V60" stroke="#fff" stroke-width="13" stroke-linecap="round" fill="none"/><path d="M47 60 L58 72 L84 44" stroke="#fff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>tagara</h1>
-  <p>Tagihan tertagih otomatis lewat WhatsApp, atas nama usaha Anda.</p>
+  <p>Tagihan bulanan tertagih otomatis lewat WhatsApp, atas nama usaha Anda.</p>
   <form id="fLogin" novalidate>
    <h2 class="ljudul" id="lJudul" hidden></h2>
    <p class="linfo" id="lInfo" hidden></p>
@@ -598,7 +598,7 @@ function vOto(){const qa=antrean(),ak=aktif(V);let sisa=Math.max(0,pk(V.paket).k
 
 // ----- vendor: paket -----
 function vPaket(){const pn=pending()[0],tolak=PAY[0]&&PAY[0].status==='ditolak'?PAY[0]:null,kode=Object.keys(PAKET).sort((a,b)=>PAKET[a].harga-PAKET[b].harga);
- $('#view').innerHTML=`<div class="box"><h2>Status langganan</h2>
+ $('#view').innerHTML=`<div class="box"><h2>Status paket Tagara</h2>
   <div class="mrow"><span>Paket</span><b>${esc(pk(V.paket).nama)}${V.trial?' (uji coba)':''}</b></div>
   <div class="mrow"><span>Aktif sampai</span><b>${esc(fmtD(V.aktif_sampai))} <span class="cap c-${aktif(V)?'aktif':'habis'}">${aktif(V)?'AKTIF':'HABIS'}</span></b></div>
   ${V.trial&&aktif(V)?`<div class="mrow"><span>Sisa uji coba</span><b>${days(V.aktif_sampai)} hari</b></div>`:''}
@@ -740,7 +740,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,a')
   if(d.bukti)bukaBukti(d.bukti);
   if(d.catat)bukaCatat(d.catat,d.cara||'manual');
   if(d.lgdel)await hapusLg(d.lgdel);
-  if(d.lgjeda){const l=L.find(x=>x.id===d.lgjeda);if(l){b.disabled=true;try{await q(sb.from('langganan').update({aktif:!l.aktif}).eq('id',l.id));if(!l.aktif)await sb.rpc('sinkron_langganan').then(()=>{},()=>{});toast(l.aktif?'Langganan dijeda — tidak ada tagihan baru sampai dilanjutkan':'Langganan dilanjutkan');segarkan()}catch(x){toast(pesan(x));b.disabled=false}}}
+  if(d.lgjeda){const l=L.find(x=>x.id===d.lgjeda);if(l){b.disabled=true;try{await q(sb.from('langganan').update({aktif:!l.aktif}).eq('id',l.id));if(!l.aktif)await sb.rpc('sinkron_langganan').then(()=>{},()=>{});toast(l.aktif?`${l.nama} dijeda — tidak ada tagihan baru sampai dilanjutkan`:`${l.nama} aktif lagi — tagihan bulanan dilanjutkan`);segarkan()}catch(x){toast(pesan(x));b.disabled=false}}}
   if(d.paid||d.unpaid){b.disabled=true;const kartu=b.closest('.inv');if(kartu&&filter!=='semua')kartu.classList.add('keluar');try{if(d.paid){const t=T.find(x=>x.id===d.paid);await q(sb.rpc('catat_bayar',{p_tagihan:d.paid,p_jumlah:t?sisaT(t):1,p_cara:d.baca?'balasan':'manual'}))}else await q(sb.rpc('batal_lunas',{p_tagihan:d.unpaid}));toast(d.paid?'Lunas — pengingat berhenti':'Dikembalikan ke belum lunas');segarkan()}catch(x){toast(pesan(x));b.disabled=false}}
   if(d.baca){const id=Number(d.baca),x=B.find(y=>y.id===id);if(x&&!x.dibaca){x.dibaca=true;try{await q(sb.from('balasan').update({dibaca:true}).eq('id',id))}catch(e){}if(!d.paid){render()}}}
   if(d.buy)buatBayar(d.buy);
