@@ -225,7 +225,8 @@ dialog h2{margin:0 0 12px;font-size:21px}
  <h2 id="dInvT">Tagihan baru</h2>
  <div class="f"><label for="iNama">Nama pelanggan</label><input id="iNama"></div>
  <div class="f"><label for="iWa">No. WhatsApp pelanggan</label><input id="iWa" inputmode="tel" placeholder="0812xxxxxxx"></div>
- <div class="two"><div class="f"><label for="iJml" id="lJml">Tagihan per bulan (Rp)</label><input id="iJml" inputmode="numeric" placeholder="1200000"></div><div class="f"><label for="iJt" id="lJt">Jatuh tempo pertama</label><input id="iJt" type="date"></div></div>
+ <div class="two"><div class="f"><label for="iJml" id="lJml">Tagihan per bulan (Rp)</label><input id="iJml" inputmode="numeric" placeholder="1200000"></div><div class="f" id="wTg"><label for="iTg">Tanggal jatuh tempo</label><select id="iTg" class="tgsel"></select></div><div class="f" id="wJt" hidden><label for="iJt">Jatuh tempo</label><input id="iJt" type="date"></div></div>
+ <p class="meta" id="iTgInfo" style="margin:-4px 0 10px"></p>
  <div class="f"><label for="iKet">Keterangan</label><input id="iKet" placeholder="mis. Kamar 3, Les matematika, Katering siang"></div>
  <div id="wUlang"><p class="meta" style="margin:0 0 8px">Tagihan dibuat otomatis tiap bulan di tanggal yang sama, 7 hari sebelum jatuh tempo. Kalau pelanggan sudah berhenti, hapus di menu <b>Pelanggan</b>.</p></div>
  <p class="err" id="eInv"></p>
@@ -237,7 +238,7 @@ dialog h2{margin:0 0 12px;font-size:21px}
  <p class="meta" style="margin:0 0 10px">Perubahan berlaku untuk tagihan bulan berikutnya. Tagihan yang sudah dibuat tidak ikut berubah.</p>
  <div class="f"><label for="gNama">Nama pelanggan</label><input id="gNama"></div>
  <div class="f"><label for="gWa">No. WhatsApp pelanggan</label><input id="gWa" inputmode="tel" placeholder="0812xxxxxxx"></div>
- <div class="two"><div class="f"><label for="gJml">Jumlah (Rp)</label><input id="gJml" inputmode="numeric"></div><div class="f"><label for="gTgl">Jatuh tempo tiap tgl</label><input id="gTgl" type="number" min="1" max="31" inputmode="numeric"></div></div>
+ <div class="two"><div class="f"><label for="gJml">Jumlah (Rp)</label><input id="gJml" inputmode="numeric"></div><div class="f"><label for="gTgl">Tanggal jatuh tempo</label><select id="gTgl" class="tgsel"></select></div></div>
  <div class="f"><label for="gKet">Keterangan</label><input id="gKet" placeholder="mis. Sewa kos Kamar 3"></div>
  <p class="err" id="eLg"></p>
  <div class="dact"><button type="button" id="bLgDel" class="danger" style="margin-right:auto">Hapus pelanggan</button><button type="button" data-close>Batal</button><button class="pri" type="submit">Simpan</button></div>
@@ -526,6 +527,10 @@ $('#bkTolak').addEventListener('click',async()=>{if($('#wTolakB').hidden){$('#wT
 
 // ----- vendor: langganan (tagihan berulang) -----
 const tglTiap=n=>Number(n)>=31?'akhir bulan':'tgl '+Number(n);
+const tgPertama=n=>{const d=new Date(),y=d.getFullYear(),m=d.getMonth(),pk=(yy,mm)=>new Date(yy,mm,Math.min(n,new Date(yy,mm+1,0).getDate()));let t=pk(y,m);if(ds(t)<ds(d))t=pk(y,m+1);return ds(t)};
+document.querySelectorAll('.tgsel').forEach(s=>s.innerHTML='<option value="">Pilih tanggal</option>'+[...Array(31)].map((_,i)=>`<option value="${i+1}">${i+1}${i===30?' (akhir bulan)':''}</option>`).join(''));
+const infoTg=()=>{const n=Number($('#iTg').value);$('#iTgInfo').textContent=n?`Jatuh tempo tanggal ${n>=31?'terakhir':n} tiap bulan. Tagihan pertama: ${tglP(tgPertama(n))}.`:''};
+$('#iTg').addEventListener('change',infoTg);
 const akhirBulan=ymv=>{if(!ymv)return null;const [y,m]=ymv.split('-').map(Number);return ds(new Date(y,m,0))};
 function vPelanggan(){const v=$('#view');
  if(!v.querySelector('#lgList')){v.innerHTML=`<button type="button" class="pri" id="btnAdd" style="width:100%;margin-bottom:12px">+ Tambah pelanggan</button><div class="tools"><input id="q2" class="search" type="search" placeholder="Cari nama pelanggan atau keterangan" aria-label="Cari pelanggan"></div><div class="list" id="lgList"></div>`;
@@ -708,17 +713,17 @@ function aAtur(){if($('#fRek'))return;const own=A.peran==='pemilik';
 // ----- dialog tagihan -----
 let editId=null;
 function openInv(id){editId=id||null;const t=T.find(x=>x.id===id)||{};
- $('#dInvT').textContent=id?'Ubah tagihan':'Tambah pelanggan';$('#lJml').textContent=id?'Jumlah (Rp)':'Tagihan per bulan (Rp)';$('#lJt').textContent=id?'Jatuh tempo':'Jatuh tempo pertama';$('#bDel').hidden=!id;$('#eInv').textContent='';
+ $('#dInvT').textContent=id?'Ubah tagihan':'Tambah pelanggan';$('#lJml').textContent=id?'Jumlah (Rp)':'Tagihan per bulan (Rp)';$('#wTg').hidden=!!id;$('#wJt').hidden=!id;$('#iTg').value='';infoTg();$('#bDel').hidden=!id;$('#eInv').textContent='';
  $('#iNama').value=t.nama||'';$('#iWa').value=t.wa||'';$('#iJml').value=t.jumlah||'';
  $('#iJt').value=t.jatuh_tempo||'';$('#iKet').value=t.ket||'';
  $('#wUlang').hidden=!!id;$('#dlgInv').showModal()}
 $('#fInv').addEventListener('submit',async e=>{e.preventDefault();
- const nama=$('#iNama').value.trim(),jt=$('#iJt').value,jml=Number(String($('#iJml').value).split(',')[0].replace(/\D/g,''));
- if(!nama||!jt||!jml){$('#eInv').textContent='Nama, jumlah, dan jatuh tempo wajib diisi.';return}
+ const nama=$('#iNama').value.trim(),jt=editId?$('#iJt').value:($('#iTg').value?tgPertama(Number($('#iTg').value)):''),jml=Number(String($('#iJml').value).split(',')[0].replace(/\D/g,''));
+ if(!nama||!jt||!jml){$('#eInv').textContent=editId?'Nama, jumlah, dan jatuh tempo wajib diisi.':'Nama, tagihan per bulan, dan tanggal jatuh tempo wajib diisi.';return}
  const row={nama,wa:$('#iWa').value.trim()||null,jumlah:jml,jatuh_tempo:jt,ket:$('#iKet').value.trim()||null};
  const ulang=!editId,sampai=null;
  try{if(editId)await q(sb.from('tagihan').update(row).eq('id',editId));
-  else if(ulang){await q(sb.from('langganan').insert({nama,wa:row.wa,jumlah:jml,tgl:Number(jt.slice(8,10)),ket:row.ket,mulai:jt,sampai}));await q(sb.rpc('sinkron_langganan'))}
+  else if(ulang){await q(sb.from('langganan').insert({nama,wa:row.wa,jumlah:jml,tgl:Number($('#iTg').value),ket:row.ket,mulai:jt,sampai}));await q(sb.rpc('sinkron_langganan'))}
   else await q(sb.from('tagihan').insert(row));
   $('#dlgInv').close();toast(ulang?'Pelanggan ditambahkan — tagihan dibuat otomatis tiap bulan':'Tagihan disimpan');segarkan()}catch(x){$('#eInv').textContent=pesan(x)}});
 $('#bDel').addEventListener('click',async()=>{const t=T.find(x=>x.id===editId);if(!await yakin(`Yakin tagihan ${t?t.nama:''} ingin dihapus?`,'Tagihan ini dan riwayat pengingatnya akan dihapus.'))return;
