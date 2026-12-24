@@ -265,6 +265,7 @@ dialog h2{margin:0 0 12px;font-size:21px}
  <div id="wSisa" hidden><div class="box" style="margin:0 0 12px;background:var(--amberMist);border-color:transparent"><b id="cSisaTxt"></b>
   <p class="meta" style="margin:4px 0 8px">Ingatkan pelanggan lagi untuk sisanya, dihitung dari hari ini:</p><div class="jd" id="cJd"></div>
   <p class="meta" style="margin:8px 0 0">Untuk tagihan bulanan 🔁: kalau sisa belum dibayar sampai tagihan bulan depan dibuat, sisa otomatis ditambahkan ke tagihan bulan depan sebagai tunggakan.</p></div></div>
+ <p class="meta" id="cLebih" hidden style="margin:-4px 0 12px;font-weight:600"></p>
  <div class="f"><label for="cCat">Catatan (opsional)</label><input id="cCat" placeholder="mis. transfer BCA, tunai"></div>
  <p class="err" id="cErr"></p>
  <div class="dact"><button type="button" data-close>Batal</button><button class="pri" type="submit" id="cBtn">Simpan pembayaran</button></div>
@@ -530,7 +531,7 @@ function vLangganan(qq){const rs=L.filter(l=>!qq||(l.nama+' '+(l.ket||'')).toLow
  $('#list').innerHTML=rs.map(l=>{const habis=l.sampai&&l.terakhir&&String(l.terakhir)>=String(l.sampai)&&days(l.sampai)<0,st=!l.aktif?'belum':habis?'lunas':'segera';
   const nx=T.filter(t=>t.langganan_id===l.id).sort((a,b)=>String(b.jatuh_tempo).localeCompare(String(a.jatuh_tempo)))[0];
   return `<article class="inv ${st}"><div><h3>${esc(l.nama)}<span class="cap c-${!l.aktif?'belum':habis?'lunas':'aktif'}">${!l.aktif?'DIJEDA':habis?'SELESAI':'AKTIF'}</span></h3>
-  <div class="meta">🔁 ${esc(l.ket||'Tagihan bulanan')} · jatuh tempo ${esc(tglTiap(l.tgl))} tiap bulan${l.sampai?' · sampai '+esc(new Date(pd(l.sampai)).toLocaleDateString('id-ID',{month:'long',year:'numeric'})):''}${nx?'<br>Tagihan terakhir: '+esc(fmtD(nx.jatuh_tempo))+' · '+(nx.status==='lunas'?'lunas':'belum lunas'):''}${!waOk(l.wa)?' · <b>no. WA kosong</b>':''}</div></div>
+  <div class="meta">🔁 ${esc(l.ket||'Tagihan bulanan')} · jatuh tempo ${esc(tglTiap(l.tgl))} tiap bulan${l.sampai?' · sampai '+esc(new Date(pd(l.sampai)).toLocaleDateString('id-ID',{month:'long',year:'numeric'})):''}${nx?'<br>Tagihan terakhir: '+esc(fmtD(nx.jatuh_tempo))+' · '+(nx.status==='lunas'?'lunas':'belum lunas'):''}${!waOk(l.wa)?' · <b>no. WA kosong</b>':''}${Number(l.saldo)>0?`<br><b class="ok">Saldo ${esc(rp(l.saldo))}</b> · dipotong otomatis di tagihan berikutnya`:''}</div></div>
   <div class="amt">${esc(rp(l.jumlah))}</div>
   <div class="row">${habis?'':`<button type="button" data-lgjeda="${esc(l.id)}">${l.aktif?'Jeda':'Lanjutkan'}</button>`}<button type="button" data-lgedit="${esc(l.id)}">Ubah</button></div></article>`}).join('')}
 let lgId=null,lgDelArm=false;
@@ -554,13 +555,14 @@ function bukaCatat(id,cara){const t=T.find(x=>x.id===id);if(!t)return;catatId=id
  cekSisa();$('#dlgCatat').showModal();setTimeout(()=>$('#cJml').focus(),50)}
 const angka=v=>Number(String(v||'').split(',')[0].replace(/\D/g,''))||0;
 function cekSisa(){const t=T.find(x=>x.id===catatId);if(!t)return;const j=angka($('#cJml').value),s=sisaT(t),part=j>0&&j<s;
- $('#wSisa').hidden=!part;$('#cSisaTxt').textContent=part?'Sisa '+rp(s-j)+' tetap ditagih.':'';$('#cBtn').textContent=j>=s&&j>0?'Simpan & tandai lunas':'Simpan pembayaran'}
+ $('#wSisa').hidden=!part;$('#cSisaTxt').textContent=part?'Sisa '+rp(s-j)+' tetap ditagih.':'';
+ $('#cLebih').hidden=!(j>s);$('#cLebih').textContent=j>s?(t.langganan_id?`Kelebihan ${rp(j-s)} disimpan sebagai saldo dan otomatis dipotong di tagihan bulan berikutnya.`:`Kelebihan ${rp(j-s)} tidak dicatat karena ini bukan tagihan bulanan 🔁. Kembalikan ke pelanggan atau buat tagihan baru.`):'';$('#cBtn').textContent=j>=s&&j>0?'Simpan & tandai lunas':'Simpan pembayaran'}
 $('#cJml').addEventListener('input',cekSisa);
 $('#fCatat').addEventListener('submit',async e=>{e.preventDefault();const t=T.find(x=>x.id===catatId),j=angka($('#cJml').value);
  if(!j){$('#cErr').textContent='Isi jumlah yang diterima.';return}
  const jd=[...document.querySelectorAll('[name=cjd]:checked')].map(c=>Number(c.value));
  try{const sisa=await q(sb.rpc('catat_bayar',{p_tagihan:catatId,p_jumlah:j,p_cara:catatCara,p_jadwal:jd,p_catatan:$('#cCat').value.trim()||null}));
-  $('#dlgCatat').close();toast(Number(sisa)>0?'Tercatat. Sisa '+rp(sisa)+(jd.length?' diingatkan lagi +'+jd.join(', +')+' hari':' (tanpa pengingat)'):'Lunas — pengingat berhenti');segarkan()}
+  const lb=t&&j>sisaT(t)&&t.langganan_id?' · kelebihan '+rp(j-sisaT(t))+' jadi saldo':'';$('#dlgCatat').close();toast((Number(sisa)>0?'Tercatat. Sisa '+rp(sisa)+(jd.length?' diingatkan lagi +'+jd.join(', +')+' hari':' (tanpa pengingat)'):'Lunas — pengingat berhenti')+lb);segarkan()}
  catch(x){$('#cErr').textContent=pesan(x)}});
 // tunggakan yang besok dibawa ke tagihan bulan berikutnya
 const bulanDepan=l=>{const b=pd(l.terakhir||l.mulai);if(!l.terakhir)return null;const y=b.getFullYear(),m=b.getMonth()+1,akhir=new Date(y,m+1,0).getDate();return ds(new Date(y,m,Math.min(Number(l.tgl),akhir)))};
