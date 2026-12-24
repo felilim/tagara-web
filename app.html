@@ -148,8 +148,8 @@ dialog[open]::backdrop{animation:fadein .25s ease}
 .meter{background:rgba(0,0,0,.14);border-radius:12px;padding:10px 12px;margin-top:8px}
 .meter .track{height:8px;background:rgba(255,255,255,.3);border-radius:99px;overflow:hidden;margin-top:6px}
 .meter .fill{height:100%;background:#fff;border-radius:99px;transition:width .4s}
-.banner{margin-top:10px;border-radius:12px;padding:10px 12px;background:#fff;color:#0b0b10;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:14px}
-.banner b{color:#c2361b}.banner button{min-height:38px;font-size:14px}
+.banner{margin-top:10px;border-radius:12px;padding:10px 12px;background:light-dark(#fff,#13201a);color:var(--ink);display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:14px}
+.banner b{color:light-dark(#c2361b,#ff8a73)}.banner button{min-height:38px;font-size:14px}
 main{padding:16px 0 96px}
 .nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);z-index:10;padding-bottom:env(safe-area-inset-bottom)}
 .nav .wrap{display:flex;padding:0 4px}
@@ -196,7 +196,7 @@ a.wa{display:inline-flex;align-items:center;background:var(--mist);color:var(--i
 .bubble{background:var(--mist);border-radius:4px 14px 14px 14px;padding:10px 12px;font-size:14px;margin-top:6px;white-space:pre-wrap}
 .pk{display:grid;gap:10px}
 .pcard{border:2px solid var(--line);border-radius:16px;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;background:var(--card)}
-.pcard.on{border-color:var(--green)}.banner.sale{background:var(--mist);border-color:var(--green);margin-bottom:12px}
+.pcard.on{border-color:var(--green)}.banner.sale{background:var(--mist);border:1px solid var(--green);color:var(--ink);margin-bottom:12px}.banner.sale b{color:light-dark(#0b7a4b,#3df5a0)}
 .pcard .num{font-size:22px;font-weight:700;white-space:nowrap}
 .jd{display:flex;gap:8px;flex-wrap:wrap}
 .jd label{display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:0 12px;min-height:44px;cursor:pointer}
