@@ -170,8 +170,8 @@ main{padding:16px 0 96px}
 
 <style>
 .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
-.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;width:100%}
-.chip{min-height:38px;border-radius:999px;font-weight:500;padding:0 14px;flex:none;font-size:15px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;width:100%;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{min-height:38px;border-radius:999px;font-weight:500;padding:0 12px;flex:1 0 auto;font-size:15px}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .search{flex:1 1 200px;min-height:46px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:var(--card)}
 .list{display:grid;gap:10px}
@@ -489,7 +489,7 @@ function heroAdmin(){const np=pending().length,va=VENDORS.filter(aktif).length,m
  <div class="stats"><div class="stat"><div class="num">${VENDORS.length}</div><small>Vendor terdaftar</small></div><div class="stat"><div class="num">${va}</div><small>Paket aktif</small></div><div class="stat"><div class="num">${A.peran==='pemilik'?esc(rp(masuk)):'—'}</div><small>Masuk bulan ini</small></div></div>`}
 
 // ----- vendor: tagihan -----
-const FIL=[['semua','Semua'],['tagih','Perlu ditagih'],['telat','Terlambat'],['belum','Belum jatuh tempo'],['lunas','Lunas'],['langganan','🔁 Langganan']];
+const FIL=[['semua','Semua'],['tagih','Perlu ditagih'],['lunas','Lunas'],['langganan','Langganan']];
 function vTagihan(){const v=$('#view');
  if(!v.querySelector('#list')){v.innerHTML=`<button type="button" class="pri" id="btnAdd" style="width:100%;margin-bottom:12px">+ Tagihan baru</button><div class="tools"><div class="chips" id="chips"></div><input id="q" class="search" type="search" placeholder="Cari pelanggan atau no. invoice" aria-label="Cari"></div><div id="bBan"></div><div class="list" id="list"></div>`;
   $('#q').addEventListener('input',vTagihan);$('#btnAdd').addEventListener('click',()=>openInv())}
