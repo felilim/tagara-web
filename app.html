@@ -196,7 +196,7 @@ a.wa{display:inline-flex;align-items:center;background:var(--mist);color:var(--i
 .bubble{background:var(--mist);border-radius:4px 14px 14px 14px;padding:10px 12px;font-size:14px;margin-top:6px;white-space:pre-wrap}
 .pk{display:grid;gap:10px}
 .pcard{border:2px solid var(--line);border-radius:16px;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;background:var(--card)}
-.pcard.on{border-color:var(--green)}
+.pcard.on{border-color:var(--green)}.banner.sale{background:var(--mist);border-color:var(--green);margin-bottom:12px}
 .pcard .num{font-size:22px;font-weight:700;white-space:nowrap}
 .jd{display:flex;gap:8px;flex-wrap:wrap}
 .jd label{display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:0 12px;min-height:44px;cursor:pointer}
@@ -345,7 +345,7 @@ const ICON={tagihan:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 1
  setuju:'<path d="M4 12l5 5L20 6"/>',vendor:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M16 4a3.5 3.5 0 0 1 0 7M18 14c2.5.5 4 2.5 4 6"/>',ringkasan:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',atur:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>'};
 const ico=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]||''}</svg>`;
 
-let role=null,UID=null,V=null,A=null,T=[],L=[],R=[],RA=[],B=[],PAY=[],VENDORS=[],ADMINS=[],PAKAI=[],PAKET={},REK={bank:'-',no_rek:'-',atas_nama:'-'};
+let DSK=null,role=null,UID=null,V=null,A=null,T=[],L=[],R=[],RA=[],B=[],PAY=[],VENDORS=[],ADMINS=[],PAKAI=[],PAKET={},REK={bank:'-',no_rek:'-',atas_nama:'-'};
 let tab='tagihan',filter='semua';
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),3000)}
 const ERR={'Invalid login credentials':'Email atau kata sandi salah.','Email not confirmed':'Email belum dikonfirmasi. Cek kotak masuk email Anda.','User already registered':'Email ini sudah terdaftar. Silakan masuk.'};
@@ -420,7 +420,7 @@ $('#btnOut').addEventListener('click',async()=>{splash(true);$('#splash p').text
 function masuk(){const v=$('#view');v.classList.remove('enter');void v.offsetWidth;v.classList.add('enter');clearTimeout(masuk.t);masuk.t=setTimeout(()=>v.classList.remove('enter'),700)}
 // ===== ambil data =====
 async function muatUmum(){const [pk,rk]=await Promise.all([q(sb.from('paket').select('*')),q(sb.from('pengaturan').select('*').eq('id',1).maybeSingle())]);
- PAKET={};pk.forEach(p=>PAKET[p.kode]=p);if(rk)REK=rk}
+ PAKET={};pk.forEach(p=>PAKET[p.kode]=p);if(rk)REK=rk;DSK=await sb.rpc('info_diskon').then(x=>x.data||null,()=>null)}
 async function muat(){try{await muatUmum();
  if(role==='vendor'){const [v,t,r,p,bl,ra,lg]=await Promise.all([q(sb.from('vendor').select('*').eq('id',UID).single()),q(sb.from('tagihan').select('*').order('jatuh_tempo')),
    q(sb.from('pengingat').select('*').order('dibuat',{ascending:false}).limit(50)),q(sb.from('pembayaran').select('*').order('dibuat',{ascending:false}).limit(20)),sb.from('balasan').select('*').order('dibuat',{ascending:false}).limit(50).then(x=>x.data||[],()=>[]),
@@ -455,6 +455,8 @@ const kartuBalas=(x,ringkas)=>{const t=T.find(y=>y.id===x.tagihan_id),ph=x.dari;
  ${ringkas||!t?'':`<div class="row" style="margin:8px 0 0">${terbuka(t)?`<button type="button" class="pri" data-paid="${esc(t.id)}" data-baca="${x.id}">Tandai lunas</button><button type="button" data-catat="${esc(t.id)}" data-cara="balasan" data-baca="${x.id}">Catat sebagian</button>`:'<span class="ok">Sudah lunas</span>'}</div>`}</div>`};
 const aktif=v=>!!v.aktif_sampai&&days(v.aktif_sampai)>=0;
 const pk=k=>PAKET[k]||{nama:k,harga:0,kuota:100};
+const hargaKu=x=>DSK&&DSK.saya&&x.harga_asli&&x.harga<x.harga_asli?x.harga:(x.harga_asli||x.harga);
+const penghuniAktif=()=>L.filter(l=>l.aktif).length;
 const pending=()=>PAY.filter(p=>p.status==='menunggu');
 function antrean(){const out=[],J=(V.jadwal||[]).map(Number);if(!J.length)return out;const mx=Math.max(...J);
  for(const t of T){if(!terbuka(t)||menunggu(t)||!waOk(t.wa)||nomorMati(t))continue;const late=-days(t.jatuh_tempo);let d;
@@ -528,7 +530,8 @@ const tglTiap=n=>Number(n)>=31?'akhir bulan':'tgl '+Number(n);
 const akhirBulan=ymv=>{if(!ymv)return null;const [y,m]=ymv.split('-').map(Number);return ds(new Date(y,m,0))};
 function vLangganan(qq){const rs=L.filter(l=>!qq||(l.nama+' '+(l.ket||'')).toLowerCase().includes(qq));
  if(!rs.length){$('#list').innerHTML=`<div class="empty">${L.length?'Tidak ada langganan yang cocok.':'Belum ada tagihan berulang. Tekan <b>+ Tagihan baru</b>, lalu centang <b>🔁 Ulangi tiap bulan</b>.<br><span class="meta">Cocok untuk sewa kos, les privat, katering bulanan, iuran.</span>'}</div>`;return}
- $('#list').innerHTML=rs.map(l=>{const habis=l.sampai&&l.terakhir&&String(l.terakhir)>=String(l.sampai)&&days(l.sampai)<0,st=!l.aktif?'belum':habis?'lunas':'segera';
+ const mx=pk(V.paket).maks_penghuni,hd=mx?`<p class="meta" style="margin:0 0 4px">Penghuni/pelanggan tetap aktif: <b>${penghuniAktif()} dari ${mx}</b> (paket ${esc(pk(V.paket).nama)})${penghuniAktif()>=mx?' · <b class="stop">penuh — naik paket untuk menambah</b>':''}</p>`:'';
+ $('#list').innerHTML=hd+rs.map(l=>{const habis=l.sampai&&l.terakhir&&String(l.terakhir)>=String(l.sampai)&&days(l.sampai)<0,st=!l.aktif?'belum':habis?'lunas':'segera';
   const nx=T.filter(t=>t.langganan_id===l.id).sort((a,b)=>String(b.jatuh_tempo).localeCompare(String(a.jatuh_tempo)))[0];
   return `<article class="inv ${st}"><div><h3>${esc(l.nama)}<span class="cap c-${!l.aktif?'belum':habis?'lunas':'aktif'}">${!l.aktif?'DIJEDA':habis?'SELESAI':'AKTIF'}</span></h3>
   <div class="meta">🔁 ${esc(l.ket||'Tagihan bulanan')} · jatuh tempo ${esc(tglTiap(l.tgl))} tiap bulan${l.sampai?' · sampai '+esc(new Date(pd(l.sampai)).toLocaleDateString('id-ID',{month:'long',year:'numeric'})):''}${nx?'<br>Tagihan terakhir: '+esc(fmtD(nx.jatuh_tempo))+' · '+(nx.status==='lunas'?'lunas':'belum lunas'):''}${!waOk(l.wa)?' · <b>no. WA kosong</b>':''}${Number(l.saldo)>0?`<br><b class="ok">Saldo ${esc(rp(l.saldo))}</b> · dipotong otomatis di tagihan berikutnya`:''}</div></div>
@@ -588,16 +591,18 @@ function vPaket(){const pn=pending()[0],tolak=PAY[0]&&PAY[0].status==='ditolak'?
   <div class="mrow"><span>Paket</span><b>${esc(pk(V.paket).nama)}${V.trial?' (uji coba)':''}</b></div>
   <div class="mrow"><span>Aktif sampai</span><b>${esc(fmtD(V.aktif_sampai))} <span class="cap c-${aktif(V)?'aktif':'habis'}">${aktif(V)?'AKTIF':'HABIS'}</span></b></div>
   ${V.trial&&aktif(V)?`<div class="mrow"><span>Sisa uji coba</span><b>${days(V.aktif_sampai)} hari</b></div>`:''}
-  <div class="mrow"><span>Pesan terpakai</span><b>${Number(V.terpakai)||0} / ${pk(V.paket).kuota}</b></div></div>
+  ${pk(V.paket).maks_penghuni?`<div class="mrow"><span>Penghuni / pelanggan tetap aktif</span><b>${penghuniAktif()} / ${pk(V.paket).maks_penghuni}</b></div>`:''}
+  <div class="mrow"><span>Pesan terpakai (batas wajar)</span><b>${Number(V.terpakai)||0} / ${pk(V.paket).kuota}</b></div>${V.diskon_sampai?`<div class="mrow"><span>Harga diskon terkunci</span><b>s/d ${esc(fmtD(V.diskon_sampai))}</b></div>`:''}</div>
  ${pn?`<div class="box" style="border-color:var(--amber)"><h2>${pn.bukti_path?'Menunggu konfirmasi admin':'Belum kirim bukti transfer'}</h2><p class="meta" style="margin:0 0 10px">Paket ${esc(pk(pn.paket).nama)} · ${esc(rp(pn.nominal))} · berita <b>${esc(pn.kode)}</b> · ${esc(fmtT(pn.dibuat))}</p>
   <div class="row" style="margin:0">${pn.bukti_path?'':`<button type="button" class="pri" data-lanjut="${esc(pn.id)}">Lanjut kirim bukti</button>`}<button type="button" class="danger" data-batal="${esc(pn.id)}">Batalkan</button></div></div>`:''}
  ${tolak&&!pn?`<div class="box" style="border-color:var(--red)"><h2>Pembayaran ditolak</h2><p style="margin:0 0 4px">${esc(tolak.alasan||'Tanpa keterangan')}</p><p class="meta" style="margin:0">Silakan buat pembayaran baru dengan bukti yang benar.</p></div>`:''}
  <h2 style="font-size:20px;margin:18px 0 10px">${aktif(V)&&!V.trial?'Perpanjang atau ganti paket':'Pilih paket'}</h2>
  ${pn?'':aktif(V)?`<p class="meta" style="margin:-4px 0 12px">${V.trial?`Bayar sekarang tidak rugi: sisa uji coba <b>${days(V.aktif_sampai)} hari</b> tetap Anda pakai, lalu paket 30 hari dimulai setelahnya.`:'Perpanjangan disambung dari masa aktif sekarang, jadi tidak ada hari yang hilang.'} Aktif sampai <b>${esc(fmtD(estAktif()))}</b> setelah pembayaran dikonfirmasi.</p>`:`<p class="meta" style="margin:-4px 0 12px">Paket aktif 30 hari sejak pembayaran dikonfirmasi.</p>`}
  ${pn?'':`<label class="sw syarat"><input type="checkbox" id="setujuS"> <span>Saya sudah membaca dan menyetujui <a href="https://tagaraapp.com/syarat.html" target="_blank" rel="noopener">Syarat Layanan</a> dan <a href="https://tagaraapp.com/privasi.html" target="_blank" rel="noopener">Kebijakan Privasi</a> Tagara.</span></label>`}
- <div class="pk">${kode.map(k=>{const x=PAKET[k];return `<div class="pcard ${k===V.paket?'on':''}"><div><b style="font-size:18px">${esc(x.nama)}</b><div class="meta">${x.kuota} pesan otomatis / 30 hari · biaya WhatsApp sudah termasuk</div></div><div class="num">${rp(x.harga)}</div>
+ ${!pn&&DSK&&DSK.saya?`<div class="banner sale"><span><b>🏷️ DISKON pelanggan awal</b> · ${V.diskon_sampai?'harga diskon Anda terkunci s/d '+esc(fmtD(V.diskon_sampai)):`tersisa <b>${DSK.sisa} dari ${DSK.kuota}</b> kuota · harga terkunci ${DSK.bulan} bulan`}</span></div>`:''}
+ <div class="pk">${kode.map(k=>{const x=PAKET[k],h=hargaKu(x),cor=h<(x.harga_asli||h);return `<div class="pcard ${k===V.paket?'on':''}"><div><b style="font-size:18px">${esc(x.nama)}</b>${cor?`<span class="cap c-aktif">HEMAT ${Math.round((1-h/x.harga_asli)*100)}%</span>`:''}<div class="meta">${x.maks_penghuni?`Maks <b>${x.maks_penghuni} penghuni/pelanggan tetap</b> · `:''}semua fitur · biaya WhatsApp sudah termasuk</div></div><div class="num" style="text-align:right">${cor?`<s class="meta" style="font-size:14px;display:block">${rp(x.harga_asli)}</s>`:''}${rp(h)}<div class="meta" style="font-size:12px;font-weight:500">/30 hari</div></div>
   <div style="grid-column:1/-1">${pn?'':`<button type="button" ${k===V.paket?'class="pri"':''} data-buy="${esc(k)}" style="width:100%;margin-top:8px">${k===V.paket?(V.trial?'Bayar '+esc(x.nama):'Perpanjang '+esc(x.nama)):'Pilih '+esc(x.nama)}</button>`}</div></div>`}).join('')}</div>
- <p class="meta" style="margin-top:12px">Kalau kuota habis sebelum masa aktif selesai, pengingat otomatis berhenti sampai Anda perpanjang atau naik paket. Tombol <b>Kirim manual</b> tetap bisa dipakai.</p>`}
+ <p class="meta" style="margin-top:12px">Paket dihitung dari jumlah penghuni/pelanggan tetap 🔁 yang aktif (yang dijeda tidak dihitung). Pesan otomatis punya batas wajar 5 pesan per penghuni per 30 hari; tombol <b>Kirim manual</b> tetap bisa dipakai kapan saja.</p>`}
 
 let payRow=null,proof=null;
 async function buatBayar(k){const c=$('#setujuS');if(!c||!c.checked){toast('Centang persetujuan Syarat Layanan dulu');if(c){c.closest('label').classList.add('wajib');c.focus()}return}

@@ -99,6 +99,7 @@ main{position:relative;z-index:1;overflow-x:clip}
 .p.hot{border:1.5px solid var(--neon);box-shadow:0 0 0 6px rgba(61,245,160,.06)}
 .p h3{font-size:22px}.p .num{font-size:36px;font-weight:700;white-space:nowrap}.p .num small{font:500 15px Inter,sans-serif;color:var(--mute)}
 .p ul{margin:6px 0 16px;padding-left:20px;color:var(--mute)}.p .btn{margin-top:auto}
+.sale{display:inline-flex;flex-wrap:wrap;gap:8px;align-items:center;background:rgba(61,245,160,.1);border:1px solid rgba(61,245,160,.35);color:var(--ink);border-radius:14px;padding:10px 16px;margin:6px 0 18px;font-size:15px}.sale b{color:var(--neon)}.was{color:var(--mute);font-size:.55em;font-weight:500}.p .num{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px}
 .tag{align-self:flex-start;background:rgba(61,245,160,.12);color:var(--neon);font-weight:700;font-size:13px;border-radius:999px;padding:4px 11px}
 @media(max-width:860px){.pk{grid-template-columns:minmax(0,1fr)}}
 
@@ -232,14 +233,15 @@ dialog#login.closing{animation:lift .3s cubic-bezier(.5,0,.75,0) both}
  <section class="page" id="p-harga" aria-label="Harga">
   <div class="wrap">
    <span class="pill">HARGA</span>
-   <h2 class="sec-h" style="margin-top:16px">Harga sederhana, semua biaya WhatsApp sudah termasuk.</h2>
-   <p class="lead">Mulai gratis 14 hari. Setelah itu pilih paket sesuai jumlah pengingat yang kamu butuhkan per 30 hari.</p>
+   <h2 class="sec-h" style="margin-top:16px">Bayar sesuai jumlah penghuni. Semua biaya WhatsApp sudah termasuk.</h2>
+   <p class="lead">Mulai gratis 14 hari. Setelah itu pilih paket sesuai jumlah penghuni atau pelanggan tetap yang kamu tagih tiap bulan. Semua fitur ada di semua paket.</p>
+   <div class="sale" id="sale"><b>🏷️ DISKON pelanggan awal</b> <span id="saleTxt">untuk 10 pelanggan pertama · harga terkunci 12 bulan</span></div>
    <div class="pk">
-    <div class="card p"><h3>Starter</h3><div class="num">Rp99.000 <small>/30 hari</small></div><ul><li>100 pesan pengingat otomatis</li><li>Tagihan &amp; pelanggan tanpa batas</li><li>Nama usaha kamu di setiap pesan</li></ul><button type="button" class="btn o" data-login data-mode="daftar">Coba gratis</button></div>
-    <div class="card p hot"><span class="tag">Paling pas untuk distributor</span><h3>Usaha</h3><div class="num">Rp199.000 <small>/30 hari</small></div><ul><li>300 pesan pengingat otomatis</li><li>Tagihan &amp; pelanggan tanpa batas</li><li>Nama usaha kamu di setiap pesan</li></ul><button type="button" class="btn n" data-login data-mode="daftar">Coba gratis</button></div>
-    <div class="card p"><h3>Pro</h3><div class="num">Rp399.000 <small>/30 hari</small></div><ul><li>700 pesan pengingat otomatis</li><li>Tagihan &amp; pelanggan tanpa batas</li><li>Nama usaha kamu di setiap pesan</li></ul><button type="button" class="btn o" data-login data-mode="daftar">Coba gratis</button></div>
+    <div class="card p"><h3>Starter</h3><div class="num"><s class="was">Rp89.000</s> Rp59.000 <small>/30 hari</small></div><ul><li>Maks <b>10 penghuni</b> / pelanggan tetap</li><li>Tagihan bulanan otomatis + link kirim bukti bayar</li><li>Bayar sebagian, tunggakan &amp; saldo tercatat</li></ul><button type="button" class="btn o" data-login data-mode="daftar">Coba gratis</button></div>
+    <div class="card p hot"><span class="tag">Paling pas untuk kos-kosan</span><h3>Usaha</h3><div class="num"><s class="was">Rp149.000</s> Rp99.000 <small>/30 hari</small></div><ul><li>Maks <b>30 penghuni</b> / pelanggan tetap</li><li>Tagihan bulanan otomatis + link kirim bukti bayar</li><li>Bayar sebagian, tunggakan &amp; saldo tercatat</li></ul><button type="button" class="btn n" data-login data-mode="daftar">Coba gratis</button></div>
+    <div class="card p"><h3>Pro</h3><div class="num"><s class="was">Rp299.000</s> Rp199.000 <small>/30 hari</small></div><ul><li>Maks <b>75 penghuni</b> / pelanggan tetap</li><li>Tagihan bulanan otomatis + link kirim bukti bayar</li><li>Bayar sebagian, tunggakan &amp; saldo tercatat</li></ul><button type="button" class="btn o" data-login data-mode="daftar">Coba gratis</button></div>
    </div>
-   <p class="muted" style="margin-top:16px;font-size:15px">Kuota habis? Naik paket kapan saja. Pembayaran lewat transfer bank. Bayar saat masih uji coba? Sisa hari uji coba tetap kamu pakai.</p>
+   <p class="muted" style="margin-top:16px;font-size:15px">Penghuni yang dijeda tidak dihitung. Lebih dari 75? Hubungi tagaraapp@gmail.com. Pembayaran lewat transfer bank. Bayar saat masih uji coba? Sisa hari uji coba tetap kamu pakai. Harga coret adalah harga normal yang berlaku setelah kuota diskon habis.</p>
   </div>
  </section>
 
@@ -351,6 +353,12 @@ $('lgForm').addEventListener('submit',async e=>{e.preventDefault();const er=$('l
  }catch(x){const c=x&&(x.error_code||x.code);er.textContent=ERR[c]||(x&&(x.msg||x.error_description||x.message))||'Tidak bisa terhubung. Periksa internet kamu.'}
  finally{btn.disabled=false;btn.textContent=t}});
 }
+</script>
+<script>
+fetch('https://sggddotlonnriztgzhjf.supabase.co/rest/v1/rpc/info_diskon',{method:'POST',headers:{apikey:'sb_publishable_1sSJHjyCMvKYt_ou9Ma_9g_6LcmDGiC','Content-Type':'application/json'},body:'{}'})
+ .then(r=>r.ok?r.json():null).then(d=>{if(!d)return;const t=document.getElementById('saleTxt');
+  if(d.sisa>0)t.innerHTML='tersisa <b>'+d.sisa+' dari '+d.kuota+'</b> kuota · harga terkunci '+d.bulan+' bulan';
+  else{document.getElementById('sale').hidden=true;document.querySelectorAll('.p .num').forEach(n=>{const w=n.querySelector('.was');if(w){const asli=w.textContent;w.remove();n.firstChild&&(n.childNodes[0].textContent='');n.insertAdjacentHTML('afterbegin',asli)}})}}).catch(()=>{});
 </script>
 </body>
 </html>
