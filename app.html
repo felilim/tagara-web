@@ -277,6 +277,11 @@ dialog h2{margin:0 0 12px;font-size:21px}
  <div class="dact"><button type="button" data-close>Nanti saja</button><button class="pri" type="submit" id="pBtn">Kirim bukti</button></div>
 </form></dialog>
 
+<dialog id="dlgYa"><form method="dialog" style="min-width:min(320px,80vw)">
+ <h2 id="yaJudul" style="margin-bottom:6px">Hapus?</h2>
+ <p class="meta" id="yaIsi" style="margin:0 0 16px"></p>
+ <div class="dact"><button type="button" id="yaTidak">Tidak</button><button type="button" id="yaYa" class="danger">Ya, hapus</button></div>
+</form></dialog>
 <dialog id="dlgTolak"><form id="fTolak" novalidate>
  <h2>Tolak pembayaran</h2>
  <div class="f"><label for="tAlasan">Alasan (dilihat vendor)</label><textarea id="tAlasan" placeholder="mis. Dana belum masuk ke rekening, mohon cek kembali."></textarea></div>
@@ -535,15 +540,19 @@ function vLangganan(qq){const rs=L.filter(l=>!qq||(l.nama+' '+(l.ket||'')).toLow
   <div class="meta">🔁 ${esc(l.ket||'Tagihan bulanan')} · jatuh tempo ${esc(tglTiap(l.tgl))} tiap bulan${l.sampai?' · sampai '+esc(new Date(pd(l.sampai)).toLocaleDateString('id-ID',{month:'long',year:'numeric'})):''}${nx?'<br>Tagihan terakhir: '+esc(fmtD(nx.jatuh_tempo))+' · '+(nx.status==='lunas'?'lunas':'belum lunas'):''}${!waOk(l.wa)?' · <b>no. WA kosong</b>':''}${Number(l.saldo)>0?`<br><b class="ok">Saldo ${esc(rp(l.saldo))}</b> · dipotong otomatis di tagihan berikutnya`:''}</div></div>
   <div class="amt">${esc(rp(l.jumlah))}</div>
   <div class="row">${habis?'':`<button type="button" data-lgjeda="${esc(l.id)}">${l.aktif?'Jeda':'Lanjutkan'}</button>`}<button type="button" data-lgedit="${esc(l.id)}">Ubah</button><button type="button" class="danger" data-lgdel="${esc(l.id)}">Hapus</button></div></article>`}).join('')}
-let lgId=null,lgDelArm=false;
-function openLg(id){const l=L.find(x=>x.id===id);if(!l)return;lgId=id;$('#eLg').textContent='';lgDelArm=false;$('#bLgDel').textContent='Hapus pelanggan';
+function yakin(judul,isi){return new Promise(res=>{const d=$('#dlgYa');$('#yaJudul').textContent=judul;$('#yaIsi').textContent=isi||'';
+ const done=v=>{d.close();$('#yaYa').onclick=$('#yaTidak').onclick=d.oncancel=null;res(v)};$('#yaYa').onclick=()=>done(true);$('#yaTidak').onclick=()=>done(false);d.oncancel=e=>{e.preventDefault();done(false)};d.showModal()})}
+const hapusLg=async id=>{const l=L.find(x=>x.id===id);if(!l)return false;
+ if(!await yakin(`Yakin ${l.nama} ingin dihapus?`,'Pelanggan ini tidak akan ditagih lagi bulan depan. Tagihan yang sudah ada tetap tersimpan di menu Tagihan.'))return false;
+ try{await q(sb.from('langganan').delete().eq('id',id));toast(`${l.nama} dihapus`);segarkan();return true}catch(x){toast(pesan(x));return false}};
+let lgId=null;
+function openLg(id){const l=L.find(x=>x.id===id);if(!l)return;lgId=id;$('#eLg').textContent='';
  $('#gNama').value=l.nama||'';$('#gWa').value=l.wa||'';$('#gJml').value=l.jumlah||'';$('#gTgl').value=l.tgl||'';$('#gKet').value=l.ket||'';$('#dlgLg').showModal()}
 $('#fLg').addEventListener('submit',async e=>{e.preventDefault();const nama=$('#gNama').value.trim(),jml=Number(String($('#gJml').value).split(',')[0].replace(/\D/g,'')),tg=Number($('#gTgl').value);
  if(!nama||!jml||!(tg>=1&&tg<=31)){$('#eLg').textContent='Nama, jumlah, dan tanggal (1–31) wajib diisi.';return}
  const u={nama,wa:$('#gWa').value.trim()||null,jumlah:jml,tgl:tg,ket:$('#gKet').value.trim()||null};
  try{await q(sb.from('langganan').update(u).eq('id',lgId));await sb.rpc('sinkron_langganan').then(()=>{},()=>{});$('#dlgLg').close();toast('Pelanggan disimpan');segarkan()}catch(x){$('#eLg').textContent=pesan(x)}});
-$('#bLgDel').addEventListener('click',async()=>{if(!lgDelArm){lgDelArm=true;$('#bLgDel').textContent='Yakin hapus?';setTimeout(()=>{lgDelArm=false;$('#bLgDel').textContent='Hapus pelanggan'},3000);return}
- lgDelArm=false;try{await q(sb.from('langganan').delete().eq('id',lgId));$('#dlgLg').close();toast('Pelanggan dihapus. Tidak ada tagihan baru lagi; tagihan lama tetap tersimpan di menu Tagihan.');segarkan()}catch(x){toast(pesan(x))}});
+$('#bLgDel').addEventListener('click',async()=>{if(await hapusLg(lgId))$('#dlgLg').close()});
 
 // ----- catat pembayaran (penuh / sebagian) -----
 const OPSI_SISA=[1,3,5,7,14];let catatId=null,catatCara='manual';
@@ -697,7 +706,7 @@ function aAtur(){if($('#fRek'))return;const own=A.peran==='pemilik';
  pasangSandi()}
 
 // ----- dialog tagihan -----
-let editId=null,delArm=false;
+let editId=null;
 function openInv(id){editId=id||null;const t=T.find(x=>x.id===id)||{};
  $('#dInvT').textContent=id?'Ubah tagihan':'Tambah pelanggan';$('#lJml').textContent=id?'Jumlah (Rp)':'Tagihan per bulan (Rp)';$('#lJt').textContent=id?'Jatuh tempo':'Jatuh tempo pertama';$('#bDel').hidden=!id;$('#eInv').textContent='';
  $('#iNama').value=t.nama||'';$('#iWa').value=t.wa||'';$('#iJml').value=t.jumlah||'';
@@ -712,8 +721,8 @@ $('#fInv').addEventListener('submit',async e=>{e.preventDefault();
   else if(ulang){await q(sb.from('langganan').insert({nama,wa:row.wa,jumlah:jml,tgl:Number(jt.slice(8,10)),ket:row.ket,mulai:jt,sampai}));await q(sb.rpc('sinkron_langganan'))}
   else await q(sb.from('tagihan').insert(row));
   $('#dlgInv').close();toast(ulang?'Pelanggan ditambahkan — tagihan dibuat otomatis tiap bulan':'Tagihan disimpan');segarkan()}catch(x){$('#eInv').textContent=pesan(x)}});
-$('#bDel').addEventListener('click',async()=>{if(!delArm){delArm=true;$('#bDel').textContent='Yakin hapus?';setTimeout(()=>{delArm=false;$('#bDel').textContent='Hapus'},3000);return}
- delArm=false;$('#bDel').textContent='Hapus';try{await q(sb.from('tagihan').delete().eq('id',editId));$('#dlgInv').close();toast('Tagihan dihapus');segarkan()}catch(x){toast(pesan(x))}});
+$('#bDel').addEventListener('click',async()=>{const t=T.find(x=>x.id===editId);if(!await yakin(`Yakin tagihan ${t?t.nama:''} ingin dihapus?`,'Tagihan ini dan riwayat pengingatnya akan dihapus.'))return;
+ try{await q(sb.from('tagihan').delete().eq('id',editId));$('#dlgInv').close();toast('Tagihan dihapus');segarkan()}catch(x){toast(pesan(x))}});
 
 document.addEventListener('click',async e=>{const b=e.target.closest('button,a');if(!b)return;const d=b.dataset;
  if(d.close!==undefined)b.closest('dialog').close();
@@ -725,8 +734,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,a')
   if(d.lgedit)openLg(d.lgedit);
   if(d.bukti)bukaBukti(d.bukti);
   if(d.catat)bukaCatat(d.catat,d.cara||'manual');
-  if(d.lgdel){if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Yakin hapus?';setTimeout(()=>{if(b.isConnected){b.dataset.arm='';b.textContent='Hapus'}},3000);return}
-   b.disabled=true;try{await q(sb.from('langganan').delete().eq('id',d.lgdel));toast('Pelanggan dihapus. Tidak ada tagihan baru lagi; tagihan lama tetap tersimpan di menu Tagihan.');segarkan()}catch(x){toast(pesan(x));b.disabled=false}}
+  if(d.lgdel)await hapusLg(d.lgdel);
   if(d.lgjeda){const l=L.find(x=>x.id===d.lgjeda);if(l){b.disabled=true;try{await q(sb.from('langganan').update({aktif:!l.aktif}).eq('id',l.id));if(!l.aktif)await sb.rpc('sinkron_langganan').then(()=>{},()=>{});toast(l.aktif?'Langganan dijeda — tidak ada tagihan baru sampai dilanjutkan':'Langganan dilanjutkan');segarkan()}catch(x){toast(pesan(x));b.disabled=false}}}
   if(d.paid||d.unpaid){b.disabled=true;const kartu=b.closest('.inv');if(kartu&&filter!=='semua')kartu.classList.add('keluar');try{if(d.paid){const t=T.find(x=>x.id===d.paid);await q(sb.rpc('catat_bayar',{p_tagihan:d.paid,p_jumlah:t?sisaT(t):1,p_cara:d.baca?'balasan':'manual'}))}else await q(sb.rpc('batal_lunas',{p_tagihan:d.unpaid}));toast(d.paid?'Lunas — pengingat berhenti':'Dikembalikan ke belum lunas');segarkan()}catch(x){toast(pesan(x));b.disabled=false}}
   if(d.baca){const id=Number(d.baca),x=B.find(y=>y.id===id);if(x&&!x.dibaca){x.dibaca=true;try{await q(sb.from('balasan').update({dibaca:true}).eq('id',id))}catch(e){}if(!d.paid){render()}}}
