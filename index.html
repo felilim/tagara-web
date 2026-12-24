@@ -63,7 +63,7 @@ main{position:relative;z-index:1;overflow-x:clip}
 .gp{display:inline-flex;align-items:center;gap:8px;margin-top:18px;font-size:14px;font-weight:600;color:var(--ink);background:var(--card2);border:1px dashed rgba(61,245,160,.45);border-radius:12px;padding:8px 12px}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:34px}
 .stats .card{padding:16px 18px}.stats .num{font-size:26px;font-weight:700}.stats small{display:block;color:var(--mute);font-size:13px;line-height:1.4;margin-top:2px}
-.stage{position:relative;justify-self:center;width:min(360px,90vw)}
+.stage{position:relative;justify-self:center;width:min(360px,90vw);margin-bottom:120px}
 .phone{width:100%;border-radius:44px;background:#050807;border:1px solid var(--line);padding:12px;box-shadow:0 40px 80px rgba(0,0,0,.5);animation:float 6s ease-in-out infinite}
 @keyframes float{50%{translate:0 -10px}}
 .scr{border-radius:34px;background:#0F1412;overflow:hidden}
@@ -76,9 +76,9 @@ main{position:relative;z-index:1;overflow-x:clip}
 .reply{background:rgba(61,245,160,.08);border:1px solid rgba(61,245,160,.28);border-radius:16px;padding:12px 14px;font-size:14px}
 .reply small{display:block;color:var(--neon);font-weight:700;font-size:11px;letter-spacing:.5px}
 .stk{position:absolute;font:700 14px Inter,sans-serif;border-radius:999px;padding:9px 15px;display:flex;gap:6px;align-items:center;box-shadow:0 12px 30px rgba(0,0,0,.4);z-index:2}
-.stk.l{background:var(--neon);color:var(--bg);left:-34px;bottom:120px;transform:rotate(-7deg)}
+.stk.l{background:var(--neon);color:var(--bg);left:-30px;bottom:-26px;transform:rotate(-7deg)}
 .stk.h{background:var(--amber);color:var(--bg);right:-18px;top:30px;border-radius:12px;transform:rotate(10deg)}
-.bub{position:absolute;right:-40px;top:170px;width:230px;transform:rotate(4deg);background:var(--card2);border:1px solid #2C3A34;border-radius:16px 16px 4px 16px;padding:11px 14px;font-size:13px;line-height:1.45;color:#C9D6CF;box-shadow:0 14px 30px rgba(0,0,0,.45);z-index:2}
+.bub{position:absolute;right:-34px;bottom:-118px;width:230px;transform:rotate(4deg);background:var(--card2);border:1px solid #2C3A34;border-radius:16px 16px 4px 16px;padding:11px 14px;font-size:13px;line-height:1.45;color:#C9D6CF;box-shadow:0 14px 30px rgba(0,0,0,.45);z-index:2}
 .bub b{display:block;color:var(--ink);font-size:12px}.bub i{display:block;text-align:right;font-style:normal;font-size:11px;color:var(--mute)}
 @media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}.bub{right:-8px}.stk.l{left:-6px}.stk.h{right:-4px}}
 @media(max-width:520px){.stats{grid-template-columns:minmax(0,1fr)}.bub{display:none}}
@@ -174,8 +174,8 @@ dialog#login.closing{animation:lift .3s cubic-bezier(.5,0,.75,0) both}
    <div class="hero">
     <div>
      <span class="pill">PENGINGAT TAGIHAN OTOMATIS</span>
-     <h1>Tagihan tertagih.<br>Kamu tetap jualan.</h1>
-     <p class="lead">Catat tagihan sekali. Tagara mengirim pengingat WhatsApp ke pelanggan sesuai jadwal, dengan nama usaha kamu di setiap pesan, dan berhenti sendiri begitu lunas.</p>
+     <h1>Tagihan bulanan<br>beres sendiri.</h1>
+     <p class="lead">Catat pelanggan tetap sekali. Tiap bulan Tagara membuat tagihannya, mengirim pengingat WhatsApp atas nama usaha kamu, dan pelanggan kirim bukti bayar lewat link. Pengingat berhenti sendiri begitu lunas.</p>
      <div class="cta"><button type="button" class="btn n" data-login data-mode="daftar">Coba gratis 14 hari</button><a class="btn o" href="tagara.apk">Download untuk Android</a></div>
      <div class="gp"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3l14 9-14 9z"/></svg>Segera hadir di Google Play</div>
      <div class="small">Tanpa kartu kredit. Pengguna iPhone: buka versi web lalu "Tambahkan ke Layar Utama".</div>
@@ -186,17 +186,17 @@ dialog#login.closing{animation:lift .3s cubic-bezier(.5,0,.75,0) both}
      </div>
     </div>
     <div class="stage" role="img" aria-label="Contoh tampilan aplikasi Tagara">
-     <div class="stk h">H-3</div>
-     <div class="bub"><b>Tagara</b>Halo Bu Sri, ini pengingat dari Toko Berkah Jaya. Tagihan sebesar Rp2.750.000 sudah lewat 8 hari dari jatuh tempo…<i>08.00 ✓✓</i></div>
+     <div class="stk h">H+5</div>
+     <div class="bub"><b>Kos Melati</b>Halo Andi, ini pengingat dari Kos Melati. Tagihan Januari sebesar Rp1.200.000 sudah lewat 5 hari, kirim bukti bayar lewat tagaraapp.com/bayar…<i>08.00 ✓✓</i></div>
      <div class="stk l"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>Lunas</div>
      <div class="phone"><div class="scr">
-      <div class="top"><small>Toko Berkah Jaya · Paket Usaha</small><small style="margin-top:10px">Piutang belum dibayar</small><b>Rp15.300.000</b>
-       <div class="chips"><span style="background:rgba(255,107,91,.14);color:var(--red)">2 telat</span><span style="background:rgba(255,196,77,.14);color:var(--amber)">1 hari ini</span><span style="background:rgba(61,245,160,.14);color:var(--neon)">87/300 pesan</span></div></div>
+      <div class="top"><small>Kos Melati · Paket Usaha</small><small style="margin-top:10px">Belum dibayar bulan ini</small><b>Rp4.800.000</b>
+       <div class="chips"><span style="background:rgba(255,107,91,.14);color:var(--red)">1 telat</span><span style="background:rgba(255,196,77,.14);color:var(--amber)">1 hari ini</span><span style="background:rgba(61,245,160,.14);color:var(--neon)">24/30 pelanggan</span></div></div>
       <div class="list">
-       <div class="row"><div><b>Warung Bu Sri</b><i style="color:var(--red)">Telat 8 hari · 3× diingatkan</i></div><span class="a">Rp2,75 jt</span></div>
-       <div class="row"><div><b>Kafe Senja</b><i style="color:var(--amber)">Jatuh tempo hari ini</i></div><span class="a">Rp4,2 jt</span></div>
-       <div class="row"><div><b>Toko Makmur</b><i class="muted">2 hari lagi</i></div><span class="a">Rp1,85 jt</span></div>
-       <div class="reply"><small>BALASAN BARU</small>"Udah transfer ya tadi pagi" · Budi S</div>
+       <div class="row"><div><b>Andi · Kamar 3</b><i style="color:var(--red)">Telat 5 hari · 2× diingatkan</i></div><span class="a">Rp1,2 jt</span></div>
+       <div class="row"><div><b>Rina · Kamar 7</b><i style="color:var(--amber)">Jatuh tempo hari ini</i></div><span class="a">Rp1,2 jt</span></div>
+       <div class="row"><div><b>Dimas · Kamar 1</b><i class="muted">2 hari lagi · 🔁 bulanan</i></div><span class="a">Rp1,1 jt</span></div>
+       <div class="reply"><small>BUKTI BAYAR MASUK</small>Foto transfer Rp1.200.000 · Rina</div>
       </div>
      </div></div>
     </div>
@@ -224,7 +224,7 @@ dialog#login.closing{animation:lift .3s cubic-bezier(.5,0,.75,0) both}
     <div class="card"><h3>Nama usaha kamu di setiap pesan</h3><p>Setiap pengingat menyebut nama usaha kamu, supaya pelanggan langsung tahu siapa yang menagih.</p></div>
     <div class="card"><h3>Jadwal yang bisa diatur</h3><p>Pilih sampai 5 waktu pengingat, dari seminggu sebelum jatuh tempo sampai sebulan setelahnya.</p></div>
     <div class="card"><h3>Balasan pelanggan masuk ke aplikasi</h3><p>Kalau pelanggan membalas, isinya langsung muncul di Tagara. Tinggal cek mutasi, lalu tandai lunas.</p></div>
-    <div class="card"><h3>Ringkasan piutang</h3><p>Lihat total yang belum dibayar, yang terlambat, dan yang lunas bulan ini dalam satu layar.</p></div>
+    <div class="card"><h3>Ringkasan tagihan bulanan</h3><p>Lihat total yang belum dibayar, yang terlambat, dan yang lunas bulan ini dalam satu layar.</p></div>
     <div class="card"><h3>Data aman dan terpisah</h3><p>Data setiap usaha tersimpan terpisah dan hanya bisa dibuka oleh pemilik akunnya.</p></div>
     <div class="card"><h3>Android &amp; versi web</h3><p>Pakai di HP Android, atau buka versi web di iPhone dan laptop.</p></div>
    </div>
