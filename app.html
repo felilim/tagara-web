@@ -263,7 +263,7 @@ dialog h2{margin:0 0 12px;font-size:21px}
  <p class="meta" id="cInfo" style="margin:-6px 0 12px"></p>
  <div class="f"><label for="cJml">Jumlah yang diterima (Rp)</label><input id="cJml" inputmode="numeric" placeholder="1000000"></div>
  <div id="wSisa" hidden><div class="box" style="margin:0 0 12px;background:var(--amberMist);border-color:transparent"><b id="cSisaTxt"></b>
-  <p class="meta" style="margin:4px 0 8px">Ingatkan pelanggan lagi untuk sisanya, dihitung dari hari ini:</p><div class="jd" id="cJd"></div>
+  <p class="meta" style="margin:4px 0 8px">Ingatkan pelanggan lagi untuk sisanya (opsional), dihitung dari hari ini. <b>Tidak dicentang = tanpa pengingat</b>, tidak memakai kuota pesan.</p><div class="jd" id="cJd"></div>
   <p class="meta" style="margin:8px 0 0">Untuk tagihan bulanan 🔁: kalau sisa belum dibayar sampai tagihan bulan depan dibuat, sisa otomatis ditambahkan ke tagihan bulan depan sebagai tunggakan.</p></div></div>
  <p class="meta" id="cLebih" hidden style="margin:-4px 0 12px;font-weight:600"></p>
  <div class="f"><label for="cCat">Catatan (opsional)</label><input id="cCat" placeholder="mis. transfer BCA, tunai"></div>
@@ -346,7 +346,7 @@ const ICON={tagihan:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 1
 const ico=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]||''}</svg>`;
 
 let role=null,UID=null,V=null,A=null,T=[],L=[],R=[],RA=[],B=[],PAY=[],VENDORS=[],ADMINS=[],PAKAI=[],PAKET={},REK={bank:'-',no_rek:'-',atas_nama:'-'};
-let tab='tagihan',filter='tagih';
+let tab='tagihan',filter='semua';
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),3000)}
 const ERR={'Invalid login credentials':'Email atau kata sandi salah.','Email not confirmed':'Email belum dikonfirmasi. Cek kotak masuk email Anda.','User already registered':'Email ini sudah terdaftar. Silakan masuk.'};
 Object.assign(ERR,{'New password should be different from the old password.':'Kata sandi baru harus berbeda dari kata sandi lama.','Email rate limit exceeded':'Terlalu banyak permintaan email. Coba lagi sekitar 1 jam lagi.','Auth session missing!':'Link reset sudah tidak berlaku. Minta link baru.','Error sending recovery email':'Email gagal dikirim. Coba lagi nanti atau hubungi tagaraapp@gmail.com.'});
@@ -487,7 +487,7 @@ function heroAdmin(){const np=pending().length,va=VENDORS.filter(aktif).length,m
  <div class="stats"><div class="stat"><div class="num">${VENDORS.length}</div><small>Vendor terdaftar</small></div><div class="stat"><div class="num">${va}</div><small>Paket aktif</small></div><div class="stat"><div class="num">${A.peran==='pemilik'?esc(rp(masuk)):'—'}</div><small>Masuk bulan ini</small></div></div>`}
 
 // ----- vendor: tagihan -----
-const FIL=[['tagih','Perlu ditagih'],['telat','Terlambat'],['belum','Belum jatuh tempo'],['lunas','Lunas'],['semua','Semua'],['langganan','🔁 Langganan']];
+const FIL=[['semua','Semua'],['tagih','Perlu ditagih'],['telat','Terlambat'],['belum','Belum jatuh tempo'],['lunas','Lunas'],['langganan','🔁 Langganan']];
 function vTagihan(){const v=$('#view');
  if(!v.querySelector('#list')){v.innerHTML=`<button type="button" class="pri" id="btnAdd" style="width:100%;margin-bottom:12px">+ Tagihan baru</button><div class="tools"><div class="chips" id="chips"></div><input id="q" class="search" type="search" placeholder="Cari pelanggan atau no. invoice" aria-label="Cari"></div><div id="bBan"></div><div class="list" id="list"></div>`;
   $('#q').addEventListener('input',vTagihan);$('#btnAdd').addEventListener('click',()=>openInv())}
@@ -551,7 +551,7 @@ function bukaCatat(id,cara){const t=T.find(x=>x.id===id);if(!t)return;catatId=id
  $('#cT').textContent=cara==='link'?'Terima sebagian':'Catat pembayaran';
  $('#cInfo').innerHTML=`<b>${esc(t.nama)}</b> · sisa tagihan <b>${esc(rp(s))}</b>${Number(t.dibayar)>0?` (sudah dibayar ${esc(rp(t.dibayar))})`:''}`;
  $('#cJml').value=cara==='link'?'':String(s);$('#cCat').value='';$('#cErr').textContent='';
- $('#cJd').innerHTML=OPSI_SISA.map(x=>`<label><input type="checkbox" name="cjd" value="${x}" ${[3,5,7].includes(x)?'checked':''}> +${x} hari</label>`).join('');
+ $('#cJd').innerHTML=OPSI_SISA.map(x=>`<label><input type="checkbox" name="cjd" value="${x}"> +${x} hari</label>`).join('');
  cekSisa();$('#dlgCatat').showModal();setTimeout(()=>$('#cJml').focus(),50)}
 const angka=v=>Number(String(v||'').split(',')[0].replace(/\D/g,''))||0;
 function cekSisa(){const t=T.find(x=>x.id===catatId);if(!t)return;const j=angka($('#cJml').value),s=sisaT(t),part=j>0&&j<s;
