@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Kirim bukti bayar — Tagara</title>
+<meta name="theme-color" content="#0B0F0E">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0B0F0E;--card:#121816;--card2:#1C2420;--line:#26302C;--ink:#E8F0EC;--mute:#9AA8A1;--neon:#3DF5A0;--red:#FF8A7D;--amber:#FFC44D}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;min-height:100vh;
+ background-color:var(--bg);background-image:radial-gradient(rgba(61,245,160,.18) 1.3px,transparent 1.7px);background-size:24px 24px}
+main{max-width:480px;margin:0 auto;padding:22px 18px 40px}
+h1,.num{font-family:"Space Grotesk",Inter,sans-serif;margin:0;letter-spacing:-.5px}
+.muted{color:var(--mute)}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.av{width:46px;height:46px;border-radius:14px;background:var(--card2);display:grid;place-items:center;font:700 17px "Space Grotesk",sans-serif;flex:none}
+.card{background:var(--card2);border-radius:20px;padding:16px;margin-bottom:12px}
+.lbl{font-size:13px;color:var(--mute)}
+.big{font:700 32px "Space Grotesk",sans-serif;margin:2px 0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;border-radius:16px;border:0;font:700 16px Inter,sans-serif;cursor:pointer;background:var(--neon);color:var(--bg)}
+.btn:disabled{opacity:.6}
+.sm{background:none;border:1px solid rgba(61,245,160,.4);color:var(--neon);border-radius:10px;padding:7px 12px;font:600 14px Inter,sans-serif;cursor:pointer;flex:none}
+.drop{display:flex;gap:14px;align-items:center;border:2px dashed #2C3A34;border-radius:18px;padding:16px;margin-bottom:12px;cursor:pointer}
+.drop img{width:64px;height:84px;object-fit:cover;border-radius:10px;flex:none}
+.ph{width:64px;height:84px;border-radius:10px;background:var(--card2);display:grid;place-items:center;font-size:26px;flex:none}
+textarea{width:100%;background:#141B18;border:1px solid var(--line);border-radius:14px;padding:12px;color:var(--ink);font:15px Inter,sans-serif;min-height:70px;resize:vertical;margin-bottom:12px}
+.err{color:var(--red);font-weight:600;min-height:1em}
+.ok{color:var(--neon);font-weight:600}
+.state{text-align:center;padding:30px 10px}
+.state .ic{width:70px;height:70px;border-radius:50%;display:grid;place-items:center;margin:0 auto 14px;font-size:32px;background:rgba(61,245,160,.15)}
+.foot{text-align:center;font-size:12px;color:#6F7D76;margin-top:18px}
+.foot a{color:var(--mute)}
+button:focus-visible,label:focus-within{outline:3px solid var(--amber);outline-offset:3px}
+</style>
+</head>
+<body>
+<main id="m"><p class="muted">Memuat tagihan…</p></main>
+<script>
+(()=>{
+const SB='https://sggddotlonnriztgzhjf.supabase.co',KEY='sb_publishable_1sSJHjyCMvKYt_ou9Ma_9g_6LcmDGiC';
+const H={apikey:KEY,Authorization:'Bearer '+KEY};
+const m=document.getElementById('m');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rp=n=>'Rp'+Math.round(Number(n)||0).toLocaleString('id-ID');
+const tgl=s=>{const [y,mo,d]=String(s).split('-').map(Number);return new Date(y,mo-1,d).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})};
+const kode=(new URLSearchParams(location.search).get('k')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,16);
+const foot='<p class="foot">Halaman pembayaran dibuat dengan <a href="https://tagaraapp.com">Tagara</a> · tanpa login</p>';
+function state(ic,judul,isi){m.innerHTML=`<div class="state"><div class="ic">${ic}</div><h1 style="font-size:24px">${judul}</h1><p class="muted">${isi}</p></div>${foot}`}
+async function rpc(f,body){const r=await fetch(`${SB}/rest/v1/rpc/${f}`,{method:'POST',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify(body)});
+ const j=await r.json().catch(()=>null);if(!r.ok)throw new Error((j&&j.message)||'Gagal ('+r.status+')');return j}
+async function shrink(file){const url=URL.createObjectURL(file);try{const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url});
+ let w=img.naturalWidth,h=img.naturalHeight;const s=1400/Math.max(w,h);if(s<1){w=Math.round(w*s);h=Math.round(h*s)}
+ const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);
+ for(const q of [.8,.65,.5]){const b=await new Promise(ok=>c.toBlob(ok,'image/jpeg',q));if(b&&b.size<1900000)return b}return null}finally{URL.revokeObjectURL(url)}}
+async function mulai(){
+ if(!kode){state('🔗','Link tidak lengkap','Buka link dari pesan WhatsApp yang Anda terima.');return}
+ let t;try{t=await rpc('info_tagihan',{p_kode:kode})}catch(e){state('⚠️','Tidak bisa memuat','Periksa koneksi internet, lalu muat ulang halaman ini.');return}
+ if(!t){state('🔍','Tagihan tidak ditemukan','Link ini tidak berlaku. Hubungi penjual yang mengirim tagihan.');return}
+ const ini=(t.usaha||'?').split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();
+ const head=`<div class="top"><div class="av">${esc(ini)}</div><div><div style="font-weight:700;font-size:17px">${esc(t.usaha)}</div><div class="muted" style="font-size:14px">Tagihan untuk ${esc(t.nama)}</div></div></div>
+  <div class="card"><div class="lbl">${esc(t.ket||(t.no_inv?'No. '+t.no_inv:'Tagihan'))}</div><div class="big">${rp(t.jumlah)}</div><div style="font-size:14px;color:var(--amber)">Jatuh tempo ${esc(tgl(t.jatuh_tempo))}</div></div>`;
+ if(t.status==='lunas'){m.innerHTML=head+`<div class="state" style="padding-top:10px"><div class="ic">✓</div><h1 style="font-size:22px">Sudah lunas</h1><p class="muted">Terima kasih, tagihan ini sudah dikonfirmasi lunas oleh ${esc(t.usaha)}.</p></div>${foot}`;return}
+ if(t.menunggu){m.innerHTML=head+`<div class="state" style="padding-top:10px"><div class="ic">⏳</div><h1 style="font-size:22px">Bukti sudah terkirim</h1><p class="muted">${esc(t.usaha)} akan mengecek pembayaran Anda. Anda tidak perlu mengirim lagi.</p></div>${foot}`;return}
+ m.innerHTML=head+`
+  ${t.ditolak?`<div class="card" style="border:1px solid var(--red)"><b style="color:var(--red)">Bukti sebelumnya belum diterima</b><div style="font-size:14px;margin-top:4px">${esc(t.ditolak)}</div></div>`:''}
+  <div class="card"><div class="lbl">Transfer ke</div><div class="row" style="margin-top:4px"><div style="font-weight:700">${esc(t.rekening||'Tanyakan ke '+t.usaha)}</div>${t.rekening?'<button type="button" class="sm" id="salin">Salin</button>':''}</div></div>
+  <label class="drop" for="f"><span id="pv"><span class="ph">📷</span></span><span><b id="fn">Pilih foto bukti transfer</b><br><span class="muted" style="font-size:14px" id="fs">Screenshot m-banking atau foto struk</span></span></label>
+  <input type="file" id="f" accept="image/*" hidden>
+  <textarea id="cat" maxlength="300" placeholder="Catatan untuk penjual (opsional), mis. transfer dari rekening istri"></textarea>
+  <p class="err" id="er"></p>
+  <button type="button" class="btn" id="kirim">Kirim bukti bayar</button>${foot}`;
+ const sal=document.getElementById('salin');if(sal)sal.onclick=async()=>{const n=(t.rekening.match(/\d[\d\s.-]{5,}\d/)||[t.rekening])[0].replace(/[\s.-]/g,'');try{await navigator.clipboard.writeText(n);sal.textContent='Disalin ✓'}catch(e){sal.textContent='Gagal'}};
+ let blob=null;const er=document.getElementById('er');
+ document.getElementById('f').onchange=async e=>{const f=e.target.files[0];er.textContent='';blob=null;if(!f)return;
+  try{blob=await shrink(f);if(!blob){er.textContent='Foto terlalu besar, coba kirim screenshot saja.';return}
+   document.getElementById('pv').innerHTML=`<img src="${URL.createObjectURL(blob)}" alt="Pratinjau bukti">`;document.getElementById('fn').textContent=f.name.slice(0,40);document.getElementById('fs').innerHTML='<span class="ok">✓ Siap dikirim</span> · ketuk untuk ganti'}
+  catch(x){er.textContent='File ini bukan gambar yang bisa dibaca.'}};
+ const btn=document.getElementById('kirim');
+ btn.onclick=async()=>{er.textContent='';if(!blob){er.textContent='Pilih foto bukti transfer dulu.';return}
+  btn.disabled=true;btn.textContent='Mengirim…';
+  try{const path=kode+'/'+Date.now()+'.jpg';
+   const up=await fetch(`${SB}/storage/v1/object/bukti-pelanggan/${path}`,{method:'POST',headers:{...H,'Content-Type':'image/jpeg','x-upsert':'false'},body:blob});
+   if(!up.ok){const j=await up.json().catch(()=>({}));throw new Error(j.message||j.error||'Upload gagal')}
+   await rpc('kirim_bukti',{p_kode:kode,p_path:path,p_catatan:document.getElementById('cat').value});
+   m.innerHTML=head+`<div class="state" style="padding-top:10px"><div class="ic">✓</div><h1 style="font-size:22px">Bukti terkirim</h1><p class="muted">Terima kasih! ${esc(t.usaha)} akan mengecek pembayaran Anda. Pengingat untuk tagihan ini dihentikan sementara.</p></div>${foot}`}
+  catch(x){er.textContent='Gagal mengirim: '+x.message+'. Coba lagi.';btn.disabled=false;btn.textContent='Kirim bukti bayar'}};
+}
+mulai();
+})();
+</script>
+</body>
+</html>
