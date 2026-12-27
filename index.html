@@ -6,13 +6,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tagara — Tagihan bulanan tertagih otomatis lewat WhatsApp</title>
 <meta name="description" content="Tagara membuat tagihan bulanan dan mengirim pengingat WhatsApp otomatis atas nama usaha Anda. Pelanggan kirim bukti bayar lewat link. Untuk kos, les, katering, sewa, dan perusahaan di Indonesia.">
-<meta name="theme-color" content="#0B0F0E">
+<meta name="theme-color" content="#FFFFFF">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0B0F0E;--card:#121816;--card2:#1A2420;--line:#26302C;--ink:#E8F0EC;--mute:#9AA8A1;--neon:#3DF5A0;--red:#FF8A7D;--amber:#FFC44D}
+:root{--bg:#FFFFFF;--card:#FFFFFF;--card2:#F2F7F4;--line:#E2E8F0;--ink:#0E1F17;--mute:#55675D;--neon:#0E8F5B;--red:#C2361B;--amber:#B7791F}
 *{box-sizing:border-box;min-width:0}
 html{background:var(--bg)}
 body{margin:0;color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh;
@@ -188,6 +188,35 @@ dialog#login.closing{animation:lift .3s cubic-bezier(.5,0,.75,0) both}
 .legal{font-size:13px;color:var(--mute);margin:12px 0 0}
 
 @media (prefers-reduced-motion:reduce){.phone{animation:none}dialog#login[open],dialog#login[open]::backdrop,dialog#login.closing{animation:none}}
+
+/* tema terang */
+body{background-image:radial-gradient(rgba(14,143,91,.09) 1.3px,transparent 1.7px)}
+.deco{display:none}
+header{background:rgba(255,255,255,.92);border-bottom:1px solid #E2E8F0}
+.links a:hover{background:#F1F5F9}
+.links .masuk{border-color:#CBD5E1;background:#fff}
+.card,details{border-color:#E2E8F0}
+.btn.n:hover{box-shadow:0 10px 26px rgba(14,143,91,.28)}
+.btn.o{border-color:#CBD5E1}
+.mbtn{border-color:#CBD5E1;background:#fff}
+.mnav a{background:#F8FAFC;border:1px solid #E2E8F0}
+.mnav a[aria-current=page]{color:#fff;background:var(--neon);border-color:var(--neon)}
+.ent{background:#F2F7F4;border:1px solid #D5E5DC;box-shadow:none}
+footer{background:#F8FAFC;border-top:1px solid #E2E8F0}
+.box{background:#fff;box-shadow:0 30px 70px rgba(14,31,23,.18)}
+.x:hover{background:#F1F5F9}
+.fld input{background:#F8FAFC}
+.fld input:focus{box-shadow:0 0 0 3px rgba(14,143,91,.15)}
+/* mockup HP tetap gelap */
+.phone{--ink:#E8F0EC;--mute:#9AA8A1;--card2:#1A2420;--line:#26302C;--neon:#3DF5A0;--red:#FF8A7D;--amber:#FFC44D;--bg:#0B0F0E;color:var(--ink)}
+.stk.l{color:#fff}.stk.h{background:#FFC44D;color:#3B2A05}
+/* satu blok aksen gelap: CTA penutup */
+.end{background:#0F291E;border:0;--ink:#EAF5EF;--mute:#A9C2B5;--neon:#3DF5A0;--bg:#0F291E;--line:#2F5243;color:var(--ink)}
+.end h2{color:#fff}.end .muted{color:#A9C2B5}
+.end .btn.n{background:#3DF5A0;color:#0F291E}.end .btn.o{color:#fff;border-color:#2F5243}.end .btn.o:hover{border-color:#3DF5A0}
+/* cluster mockup: badge tidak berdempetan */
+.stage .stk.l{left:-74px;top:46%;bottom:auto}
+@media(max-width:900px){.stage .stk.l{left:-58px}}
 </style>
 </head>
 <body>
