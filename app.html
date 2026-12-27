@@ -91,8 +91,18 @@ dialog[open]::backdrop{animation:fadein .25s ease}
 <div id="splash" role="status" aria-label="Memuat Tagara"><svg width="64" height="64" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="26" fill="#fff"/><path d="M22 26 H72" stroke="#00A862" stroke-width="13" stroke-linecap="round" fill="none"/><path d="M47 26 V60" stroke="#00A862" stroke-width="13" stroke-linecap="round" fill="none"/><path d="M47 60 L58 72 L84 44" stroke="#00A862" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg><div class="spin"></div><p>Memuat Tagara…</p></div>
 
 <style>
-#login{min-height:100vh;background:var(--green);display:grid;place-items:center;padding:24px 16px}
-.lcard{background:var(--card);color:var(--ink);border-radius:20px;padding:26px;width:min(420px,100%);box-shadow:0 24px 60px rgba(0,0,0,.25)}
+#login{min-height:100vh;min-height:100dvh;background:linear-gradient(var(--green) 0 230px,var(--bg) 230px);display:flex;flex-direction:column;align-items:center;padding:calc(28px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom))}
+.lhead{display:flex;flex-direction:column;align-items:center;text-align:center;color:#fff;gap:6px;margin:4px 0 22px;max-width:340px}
+.lhead svg{filter:drop-shadow(0 6px 14px rgba(0,0,0,.15))}
+.lhead b{font:700 30px/1.1 "Space Grotesk",Inter,sans-serif;letter-spacing:-.5px;margin-top:4px}
+.lhead span{font-size:15px;opacity:.95;line-height:1.4}
+.lmasuk{font-size:22px!important;letter-spacing:-.3px!important;margin:0 0 14px!important}
+.lrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap}
+.lrow .lupa,.lrow .swap{margin:0;min-height:40px;font-size:14px}
+.lrow .lupa[hidden]+.swap{margin-left:auto;margin-right:auto}
+.lcard{background:var(--card);color:var(--ink);border-radius:20px;padding:24px 22px 18px;width:min(420px,100%);box-shadow:0 18px 44px -12px rgba(0,0,0,.25);border:1px solid var(--line)}
+#login .f input{border-color:light-dark(#cfd8d3,#2c4136)}
+#login .f input:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px light-dark(rgba(0,168,98,.18),rgba(61,245,160,.2))}
 .lcard h1{margin:0;font-size:34px;line-height:1.05;display:flex;align-items:center;gap:12px;letter-spacing:-1px}
 .lcard p{margin:6px 0 16px;color:var(--mute)}
 .seg{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border-radius:12px;padding:4px;margin-bottom:16px}
@@ -110,12 +120,12 @@ dialog[open]::backdrop{animation:fadein .25s ease}
 .lupa{display:block;margin:0 0 0 auto;background:none;border:0;color:var(--green);font-weight:600;font-size:14px;padding:0;min-height:36px}
 .ljudul{font-size:20px;margin:0 0 6px}
 .linfo{font-size:14px;color:var(--mute);margin:0 0 14px;line-height:1.45}
-.demo{font-size:13px;color:var(--mute);border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+.demo{font-size:13px;color:var(--mute);border-top:1px solid var(--line);margin-top:10px;padding-top:12px;text-align:center}
 </style>
 <section id="login">
+ <div class="lhead"><svg width="52" height="52" viewBox="0 0 100 100" role="img" aria-label="Logo Tagara" style="flex:none"><rect width="100" height="100" rx="26" fill="#fff"/><path d="M22 26 H72" stroke="#00A862" stroke-width="13" stroke-linecap="round" fill="none"/><path d="M47 26 V60" stroke="#00A862" stroke-width="13" stroke-linecap="round" fill="none"/><path d="M47 60 L58 72 L84 44" stroke="#00A862" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg><b>tagara</b><span>Kelola tagihan bulanan &amp; pengingat WhatsApp usaha kamu</span></div>
  <div class="lcard">
-  <h1><svg width="46" height="46" viewBox="0 0 100 100" role="img" aria-label="Logo Tagara" style="flex:none"><rect width="100" height="100" rx="26" fill="#00A862"/><path d="M22 26 H72" stroke="#fff" stroke-width="13" stroke-linecap="round" fill="none"/><path d="M47 26 V60" stroke="#fff" stroke-width="13" stroke-linecap="round" fill="none"/><path d="M47 60 L58 72 L84 44" stroke="#fff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>tagara</h1>
-  <p>Tagihan bulanan tertagih otomatis lewat WhatsApp, atas nama usaha Anda.</p>
+  <h1 class="lmasuk" id="lTitle">Masuk</h1>
   <form id="fLogin" novalidate>
    <h2 class="ljudul" id="lJudul" hidden></h2>
    <p class="linfo" id="lInfo" hidden></p>
@@ -124,11 +134,11 @@ dialog[open]::backdrop{animation:fadein .25s ease}
    <div class="f" id="wEmail"><label for="lEmail">Email</label><input id="lEmail" type="email" autocomplete="username"></div>
    <div class="f" id="wPass"><label for="lPass" id="lPassL">Kata sandi</label><input id="lPass" type="password" autocomplete="current-password"></div>
    <div class="f" id="wPass2" hidden><label for="lPass2">Ulangi kata sandi baru</label><input id="lPass2" type="password" autocomplete="new-password"></div>
-   <div class="lihatrow" id="wLihat"><label class="lihat"><input type="checkbox" data-lihat="#lPass,#lPass2"> Tampilkan kata sandi</label><button type="button" class="lupa" id="lLupa">Lupa kata sandi?</button></div>
+   <div class="lihatrow" id="wLihat"><label class="lihat"><input type="checkbox" data-lihat="#lPass,#lPass2"> Tampilkan kata sandi</label></div>
    <p class="err" id="lErr"></p>
    <button class="pri" type="submit" id="lBtn" style="width:100%" disabled>Menghubungkan…</button>
   </form>
-  <button class="swap" type="button" id="lSwap">Belum punya akun? Daftar — gratis 14 hari</button>
+  <div class="lrow"><button type="button" class="lupa" id="lLupa">Lupa kata sandi?</button><button class="swap" type="button" id="lSwap">Daftar gratis</button></div>
   <div class="demo" id="lDemo"></div>
  </div>
 </section>
@@ -414,10 +424,11 @@ function setMode(){const baru=PULIH,err=$('#lErr');
  $('#lInfo').textContent=baru?'Ketik kata sandi baru dua kali, lalu simpan. Setelah itu Anda bisa masuk di aplikasi Android maupun web dengan kata sandi ini.':'Masukkan email akun Anda. Kami kirim link untuk membuat kata sandi baru.';
  err.textContent='';err.style.color='';
  $('#lBtn').textContent=baru?'Simpan kata sandi baru':lupa?'Kirim link reset':daftar?'Daftar & mulai gratis 14 hari':'Masuk';
- $('#lSwap').textContent=baru?'Batal':lupa?'Kembali ke halaman masuk':daftar?'Sudah punya akun? Masuk':'Belum punya akun? Daftar — gratis 14 hari';
+ $('#lSwap').textContent=baru?'Batal':lupa?'Kembali ke halaman masuk':daftar?'Sudah punya akun? Masuk':'Daftar gratis';
+ $('#lTitle').textContent=baru?'Kata sandi baru':lupa?'Atur ulang kata sandi':daftar?'Daftar gratis 14 hari':'Masuk';$('#lJudul').hidden=true;
  $('#lPass').autocomplete=(daftar||baru)?'new-password':'current-password';
  $('#lDemo').hidden=baru;
- $('#lDemo').innerHTML=(daftar?'Dengan mendaftar, Anda menyetujui ':'Baca ')+'<a href="https://tagaraapp.com/syarat.html" target="_blank" rel="noopener" style="color:var(--green)">Syarat Layanan</a> dan <a href="https://tagaraapp.com/privasi.html" target="_blank" rel="noopener" style="color:var(--green)">Kebijakan Privasi</a>.'}
+ $('#lDemo').innerHTML=daftar?'Dengan mendaftar, Anda menyetujui <a href="https://tagaraapp.com/syarat.html" target="_blank" rel="noopener" style="color:var(--green)">Syarat Layanan</a> dan <a href="https://tagaraapp.com/privasi.html" target="_blank" rel="noopener" style="color:var(--green)">Kebijakan Privasi</a>.':'<a href="https://tagaraapp.com" target="_blank" rel="noopener" style="color:var(--mute)">Info lengkap di tagaraapp.com ↗</a>'}
 function bersihkanUrl(){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
 $('#lSwap').addEventListener('click',async()=>{
  if(PULIH){PULIH=false;bersihkanUrl();await sb.auth.signOut();lupa=false;daftar=false;$('#lPass').value=$('#lPass2').value='';setMode();return}
@@ -464,7 +475,7 @@ async function mulai(){const {data:{session}}=await sb.auth.getSession();
   await muat();$('#view').innerHTML='';render();masuk()}catch(x){tampilLogin();$('#lErr').textContent=pesan(x)}}
 function kerangka(){return '<div class="sk" style="height:46px;margin-bottom:14px"></div>'+[1,2,3,4].map(()=>'<div class="sk" style="height:96px;margin-bottom:10px"></div>').join('')}
 function splash(on){const s=document.getElementById('splash');if(s)s.classList.toggle('hide',!on)}
-function tampilLogin(){splash(false);role=null;V=A=null;T=[];R=[];PAY=[];$('#app').hidden=true;$('#login').hidden=false;$('#lPass').value='';daftar=false;lupa=false;document.querySelectorAll('[data-lihat]').forEach(c=>{c.checked=false;c.dispatchEvent(new Event('change',{bubbles:true}))});setMode()}
+function tampilLogin(){splash(false);role=null;V=A=null;T=[];R=[];PAY=[];$('#app').hidden=true;$('#login').hidden=false;$('#lPass').value=$('#lPass2').value=$('#lNama').value=$('#lWa').value='';$('#lBtn').disabled=false;$('#lBtn').classList.remove('loading');$('#lErr').textContent='';daftar=false;lupa=false;document.querySelectorAll('[data-lihat]').forEach(c=>{c.checked=false;c.dispatchEvent(new Event('change',{bubbles:true}))});setMode()}
 const diWeb=/(^|\.)tagaraapp\.com$/.test(location.hostname);
 $('#btnOut').addEventListener('click',async()=>{splash(true);$('#splash p').textContent='Keluar…';let ok=false;try{await sb.auth.signOut();ok=true}catch(x){}finally{if(ok&&diWeb){setTimeout(()=>location.replace('/'),350)}else tampilLogin()}});
 
