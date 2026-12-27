@@ -272,6 +272,49 @@ dialog#login::backdrop{background:rgba(15,23,42,.32);backdrop-filter:blur(6px);-
 .herobg::before{border-radius:0 0 50% 50%/0 0 140px 140px}
 @media(max-width:640px){.stage{margin-bottom:12px}.herobg .bub{bottom:auto;right:auto;margin-top:-26px}.herobg::before{border-radius:0 0 50% 50%/0 0 60px 60px}}
 @media (prefers-reduced-motion:reduce){.card,.btn,.links a{transition:none}.step:hover,.fc:hover,.p:hover{transform:none}}
+
+/* cara kerja v2 */
+.sched{margin:22px 0 56px;padding:20px 22px}
+.sh{display:flex;justify-content:space-between;align-items:baseline;gap:8px 16px;flex-wrap:wrap;margin-bottom:18px}.sh b{font-size:16px}.sh span{font-size:14px;color:var(--mute)}
+.tlw{overflow-x:auto;scrollbar-width:none}.tlw::-webkit-scrollbar{display:none}
+.tl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(84px,1fr));position:relative;min-width:540px}
+.tl::before{content:"";position:absolute;left:calc(100%/12);right:calc(100%/12);top:17px;height:2px;background:linear-gradient(90deg,#DCE7E0,#DCE7E0)}
+.tl li{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.tl i{font:700 13px Inter,sans-serif;font-style:normal;min-width:36px;height:36px;padding:0 10px;border-radius:999px;display:grid;place-items:center;background:#fff;border:1.5px solid #DCE7E0;color:#33453C;position:relative;z-index:1;transition:border-color .18s ease-out,background-color .18s ease-out,color .18s ease-out}
+.tl span{font-size:13px;color:var(--mute);line-height:1.3}
+.tl li:hover i{border-color:#0E8F5B;color:#0B7A4B}
+.tl li.on i{background:#0E8F5B;border-color:#0E8F5B;color:#fff;box-shadow:0 0 0 5px #E6F4EA}
+.tl li.on span{color:var(--ink);font-weight:600}
+.tl li.fin i{background:#E6F4EA;border-color:#CFE5D8;color:#0B7A4B;padding:0}
+.fg{gap:16px}
+.fc{padding:22px;gap:0}
+.fc .ib{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:#E6F4EA;color:#0B7A4B;margin-bottom:14px}
+.fc h3{font-size:18px;line-height:1.3;margin-bottom:6px}
+.fc p{font-size:15.5px;line-height:1.55}
+.fc .viz{margin:16px 0 0;margin-top:auto;min-height:62px}
+.fc p{margin-bottom:16px!important}
+/* harga v2 */
+.sale{background:#F2F7F4;border:1px solid #D5E5DC;color:#33453C;border-radius:12px;padding:9px 14px;font-size:14.5px;margin:4px 0 16px}
+.sale b{display:inline-flex;align-items:center;gap:6px;color:#0B7A4B}
+.inc{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:0 0 26px;padding:14px 18px;border:1px solid #E2E8F0;border-radius:14px;background:#fff}
+.inc b{font-size:14.5px}
+.inc ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.inc li{font-size:14px;color:#33453C;background:#F6FAF8;border:1px solid #E3EEE8;border-radius:999px;padding:5px 12px}
+.p{gap:4px;padding:28px 24px 24px}
+.p h3{font-size:21px}
+.pd{margin:0 0 10px;color:var(--mute);font-size:14.5px}
+.p .num{margin:4px 0 6px}
+.p .num small{font-size:15px}
+.hemat{align-self:flex-start;font:700 12px Inter,sans-serif;color:#0B7A4B;background:#E6F4EA;border-radius:999px;padding:3px 9px}
+.lim{display:flex;align-items:baseline;gap:8px;margin:18px 0 22px;padding:14px 0;border-top:1px solid #EDF2EF;border-bottom:1px solid #EDF2EF}
+.lim b{font:700 30px/1 "Space Grotesk",sans-serif;color:var(--ink)}.lim span{color:var(--mute);font-size:15px}
+.p.hot{border:2px solid #0E8F5B;box-shadow:0 24px 48px -20px rgba(14,143,91,.45),0 2px 6px rgba(14,31,23,.05);background:linear-gradient(#fff,#fff) padding-box}
+.p.hot .lim b{color:#0B7A4B}
+.p.hot .lim{border-color:#D5E5DC}
+@media(min-width:861px){.p.hot{transform:translateY(-8px)}.p.hot:hover{transform:translateY(-11px)}}
+.fine{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 28px;margin-top:20px;font-size:14px;line-height:1.5}
+@media(max-width:640px){.fine{grid-template-columns:minmax(0,1fr)}.inc{flex-direction:column;align-items:flex-start}}
+#ajakan .end{margin-top:40px}
 </style>
 </head>
 <body>
@@ -354,22 +397,32 @@ dialog#login::backdrop{background:rgba(15,23,42,.32);backdrop-filter:blur(6px);-
   <div class="wrap">
    <span class="pill">CARA KERJA</span>
    <h2 class="sec-h" style="margin-top:16px">Catat sekali, Tagara menagih tiap bulan.</h2>
-   <p class="lead">Tak perlu lagi mengingat siapa yang belum bayar, atau sungkan menagih satu per satu.</p>
+   <p class="lead">Cukup catat pelanggan sekali. Setiap bulan Tagara yang membuat tagihan, mengingatkan lewat WhatsApp, dan menerima bukti bayarnya. Kamu tinggal cek.</p>
    <div class="steps">
     <div class="card step"><div class="n">1</div><h3>Catat pelanggan tetap</h3><p>Isi nama, nomor WhatsApp, jumlah, dan tanggal jatuh tempo. Cukup sekali, tagihan bulan berikutnya dibuat sendiri.</p></div>
     <div class="card step"><div class="n">2</div><h3>Pengingat terkirim sendiri</h3><p>Tiap pagi jam 08.00, pengingat terkirim sesuai jadwal pilihanmu, dari WhatsApp resmi Tagara dengan nama usaha kamu.</p></div>
     <div class="card step"><div class="n">3</div><h3>Pelanggan kirim bukti, kamu terima</h3><p>Pelanggan upload foto transfer lewat link di pesan, tanpa login. Kamu cek, tekan Terima, pengingat langsung berhenti.</p></div>
    </div>
-   <div class="when" aria-label="Contoh jadwal pengingat"><span class="wl">Contoh jadwal</span><span>H-3</span><span>Hari H</span><span>H+3</span><span>H+7</span><span>H+14</span></div>
+   <div class="card sched" aria-label="Contoh jadwal pengingat">
+    <div class="sh"><b>Contoh jadwal pengingat</b><span>Bebas diatur, maks. 5 waktu · tiap pagi 08.00</span></div>
+    <div class="tlw"><ol class="tl">
+     <li><i>H-3</i><span>3 hari sebelum</span></li>
+     <li class="on"><i>Hari H</i><span>Jatuh tempo</span></li>
+     <li><i>H+3</i><span>3 hari telat</span></li>
+     <li><i>H+7</i><span>7 hari telat</span></li>
+     <li><i>H+14</i><span>14 hari telat</span></li>
+     <li class="fin"><i><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></i><span>Berhenti saat lunas</span></li>
+    </ol></div>
+   </div>
    <h2 class="sec-h" style="font-size:clamp(26px,3.4vw,36px)">Dibuat untuk usaha yang menagih tiap bulan.</h2>
    <p class="lead">Kos, les, katering, sewa, iuran, sampai perusahaan dengan klien langganan.</p>
    <div class="fg">
-    <div class="card fc"><div class="viz"><div class="vb"><b>Kos Melati</b>Halo Andi, ini pengingat dari Kos Melati…</div></div><h3>Nama usaha kamu di tiap pesan</h3><p>Pelanggan langsung tahu siapa yang menagih, jadi lebih cepat direspons.</p></div>
-    <div class="card fc"><div class="viz"><span class="vc">H-3</span><span class="vc">Hari H</span><span class="vc on">H+3</span></div><h3>Jadwal bebas diatur</h3><p>Pilih sampai 5 waktu pengingat, dari seminggu sebelum sampai 2 minggu setelah jatuh tempo.</p></div>
-    <div class="card fc"><div class="viz"><span class="vl"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>tagaraapp.com/bayar?k=…</span></div><h3>Link kirim bukti bayar</h3><p>Tiap tagihan punya link sendiri. Bukti transfer langsung masuk ke tagihan yang benar.</p></div>
-    <div class="card fc"><div class="viz col"><div class="vpr"><i style="width:83%"></i></div><small>Rp1.000.000 dari Rp1.200.000 · sisa Rp200.000</small></div><h3>Bayar sebagian, tunggakan &amp; saldo</h3><p>Bayar kurang? Sisanya tercatat dan bisa ikut ke bulan depan. Bayar lebih? Masuk saldo.</p></div>
-    <div class="card fc"><div class="viz"><span class="vs ok">✓ Lunas 18</span><span class="vs late">Telat 2</span><span class="vs due">Hari ini 1</span></div><h3>Ringkasan tiap bulan</h3><p>Yang lunas, telat, dan jatuh tempo hari ini kelihatan dalam satu layar.</p></div>
-    <div class="card fc"><div class="viz"><span class="vd">Android</span><span class="vd">iPhone (web)</span><span class="vd">Laptop</span></div><h3>Android &amp; versi web</h3><p>Pakai di HP Android, atau buka versi web di iPhone dan laptop. Datanya sama di semua perangkat.</p></div>
+    <div class="card fc"><span class="ib" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></span><h3>Atas nama usaha kamu</h3><p>Setiap pesan menyebut nama usaha kamu, jadi pelanggan langsung tahu siapa yang menagih.</p><div class="viz"><div class="vb"><b>Kos Melati</b>Halo Andi, ini pengingat dari Kos Melati…</div></div></div>
+    <div class="card fc"><span class="ib" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><h3>Jadwal bebas diatur</h3><p>Pilih sampai 5 waktu, dari seminggu sebelum sampai 2 minggu setelah jatuh tempo.</p><div class="viz"><span class="vc">H-3</span><span class="vc">Hari H</span><span class="vc on">H+3</span></div></div>
+    <div class="card fc"><span class="ib" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><h3>Link bukti bayar</h3><p>Tiap tagihan punya link sendiri. Bukti transfer langsung masuk ke tagihan yang benar.</p><div class="viz"><span class="vl">tagaraapp.com/bayar?k=…</span></div></div>
+    <div class="card fc"><span class="ib" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18v12H3z"/><path d="M16 13h2M3 11h18"/></svg></span><h3>Bayar sebagian &amp; saldo</h3><p>Kurang bayar? Sisanya tercatat dan bisa ikut ke bulan depan. Lebih bayar? Masuk saldo.</p><div class="viz col"><div class="vpr"><i style="width:83%"></i></div><small>Rp1.000.000 dari Rp1.200.000</small></div></div>
+    <div class="card fc"><span class="ib" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><h3>Ringkasan tiap bulan</h3><p>Yang lunas, telat, dan jatuh tempo hari ini kelihatan dalam satu layar.</p><div class="viz"><span class="vs ok">Lunas 18</span><span class="vs late">Telat 2</span><span class="vs due">Hari ini 1</span></div></div>
+    <div class="card fc"><span class="ib" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></span><h3>Bisa di semua perangkat</h3><p>Aplikasi Android, atau versi web untuk iPhone dan laptop. Datanya sama di semuanya.</p><div class="viz"><span class="vd">Android</span><span class="vd">iPhone</span><span class="vd">Laptop</span></div></div>
    </div>
   </div>
  </section>
@@ -380,14 +433,15 @@ dialog#login::backdrop{background:rgba(15,23,42,.32);backdrop-filter:blur(6px);-
    <span class="pill">HARGA</span>
    <h2 class="sec-h" style="margin-top:16px">Bayar sesuai jumlah pelanggan. Biaya WhatsApp sudah termasuk.</h2>
    <p class="lead">Coba gratis 14 hari. Setelah itu, pilih paket sesuai jumlah pelanggan tetap yang kamu tagih. Semua paket dapat fitur yang sama.</p>
-   <div class="sale" id="sale"><b>🏷️ DISKON pelanggan awal</b> <span id="saleTxt">untuk 10 pelanggan pertama · harga terkunci 12 bulan</span></div>
+   <div class="sale" id="sale"><b><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>Diskon pelanggan awal</b> <span id="saleTxt">untuk 10 pelanggan pertama · harga terkunci 12 bulan</span></div>
+   <div class="inc"><b>Semua paket termasuk</b><ul><li>Tagihan bulanan otomatis</li><li>Pengingat WhatsApp, biaya sudah termasuk</li><li>Link bukti bayar tanpa login</li><li>Bayar sebagian, tunggakan &amp; saldo</li><li>Aplikasi Android &amp; versi web</li></ul></div>
    <div class="pk">
-    <div class="card p"><h3>Starter</h3><div class="num"><s class="was">Rp89.000</s> Rp59.000 <small>/30 hari</small></div><ul><li class="lim">Maks. <b>10</b> pelanggan tetap aktif</li><li>Tagihan bulanan otomatis + link bukti bayar</li><li>Bayar sebagian, tunggakan &amp; saldo</li></ul><button type="button" class="btn o" data-login data-mode="daftar">Coba gratis 14 hari</button></div>
-    <div class="card p hot"><span class="tag">Paling populer</span><h3>Usaha</h3><div class="num"><s class="was">Rp149.000</s> Rp99.000 <small>/30 hari</small></div><ul><li class="lim">Maks. <b>30</b> pelanggan tetap aktif</li><li>Tagihan bulanan otomatis + link bukti bayar</li><li>Bayar sebagian, tunggakan &amp; saldo</li></ul><button type="button" class="btn n" data-login data-mode="daftar">Coba gratis 14 hari</button></div>
-    <div class="card p"><h3>Pro</h3><div class="num"><s class="was">Rp299.000</s> Rp199.000 <small>/30 hari</small></div><ul><li class="lim">Maks. <b>75</b> pelanggan tetap aktif</li><li>Tagihan bulanan otomatis + link bukti bayar</li><li>Bayar sebagian, tunggakan &amp; saldo</li></ul><button type="button" class="btn o" data-login data-mode="daftar">Coba gratis 14 hari</button></div>
+    <div class="card p"><h3>Starter</h3><p class="pd">Kos kecil, les privat</p><div class="num"><s class="was">Rp89.000</s> Rp59.000 <small>/ 30 hari</small></div><span class="hemat">Hemat 34%</span><div class="lim"><b>10</b><span>pelanggan tetap aktif</span></div><button type="button" class="btn o" data-login data-mode="daftar">Coba gratis 14 hari</button></div>
+    <div class="card p hot"><span class="tag">Rekomendasi</span><h3>Usaha</h3><p class="pd">Kos menengah, katering, sanggar</p><div class="num"><s class="was">Rp149.000</s> Rp99.000 <small>/ 30 hari</small></div><span class="hemat">Hemat 34%</span><div class="lim"><b>30</b><span>pelanggan tetap aktif</span></div><button type="button" class="btn n" data-login data-mode="daftar">Coba gratis 14 hari</button></div>
+    <div class="card p"><h3>Pro</h3><p class="pd">Kos besar, sekolah, penyewaan</p><div class="num"><s class="was">Rp299.000</s> Rp199.000 <small>/ 30 hari</small></div><span class="hemat">Hemat 33%</span><div class="lim"><b>75</b><span>pelanggan tetap aktif</span></div><button type="button" class="btn o" data-login data-mode="daftar">Coba gratis 14 hari</button></div>
    </div>
    <div class="card ent"><div><span class="tag2">ENTERPRISE</span><h3>Lebih dari 75 pelanggan tetap?</h3><p class="muted">Untuk perusahaan dan usaha besar: jumlah pelanggan, kuota pengingat, dan fitur disesuaikan kebutuhan. Termasuk bantuan impor data dari Excel, pendampingan awal, dan invoice resmi.</p></div><div class="entb"><a class="btn n" href="https://wa.me/6281383743259?text=Halo%20Tagara%2C%20saya%20tertarik%20paket%20Enterprise" target="_blank" rel="noopener">Hubungi via WhatsApp</a><a class="btn o" href="mailto:tagaraapp@gmail.com?subject=Paket%20Tagara%20Enterprise">Email kami</a></div></div>
-   <ul class="fine"><li>Pelanggan yang dijeda tidak dihitung.</li><li>Pembayaran lewat transfer bank.</li><li>Bayar saat masih uji coba? Sisa hari uji coba tetap berlaku.</li><li>Harga coret berlaku setelah kuota diskon habis.</li></ul>
+   <ul class="fine"><li>Pelanggan yang dijeda tidak dihitung.</li><li>Pembayaran lewat transfer bank.</li><li>Bayar saat uji coba? Sisa hari uji coba tetap berlaku.</li><li>Harga coret berlaku setelah kuota diskon habis.</li></ul>
   </div>
  </section>
 
@@ -509,7 +563,7 @@ $('lgForm').addEventListener('submit',async e=>{e.preventDefault();const er=$('l
 fetch('https://sggddotlonnriztgzhjf.supabase.co/rest/v1/rpc/info_diskon',{method:'POST',headers:{apikey:'sb_publishable_1sSJHjyCMvKYt_ou9Ma_9g_6LcmDGiC','Content-Type':'application/json'},body:'{}'})
  .then(r=>r.ok?r.json():null).then(d=>{if(!d)return;const t=document.getElementById('saleTxt');
   if(d.sisa>0)t.innerHTML='tersisa <b>'+d.sisa+' dari '+d.kuota+'</b> kuota · harga terkunci '+d.bulan+' bulan';
-  else{document.getElementById('sale').hidden=true;document.querySelectorAll('.p .num').forEach(n=>{const w=n.querySelector('.was');if(w){const asli=w.textContent;w.remove();n.firstChild&&(n.childNodes[0].textContent='');n.insertAdjacentHTML('afterbegin',asli)}})}}).catch(()=>{});
+  else{document.getElementById('sale').hidden=true;document.querySelectorAll('.hemat').forEach(h=>h.remove());document.querySelectorAll('.p .num').forEach(n=>{const w=n.querySelector('.was');if(w){const asli=w.textContent;w.remove();n.firstChild&&(n.childNodes[0].textContent='');n.insertAdjacentHTML('afterbegin',asli)}})}}).catch(()=>{});
 </script>
 
 <script>
