@@ -465,7 +465,8 @@ async function mulai(){const {data:{session}}=await sb.auth.getSession();
 function kerangka(){return '<div class="sk" style="height:46px;margin-bottom:14px"></div>'+[1,2,3,4].map(()=>'<div class="sk" style="height:96px;margin-bottom:10px"></div>').join('')}
 function splash(on){const s=document.getElementById('splash');if(s)s.classList.toggle('hide',!on)}
 function tampilLogin(){splash(false);role=null;V=A=null;T=[];R=[];PAY=[];$('#app').hidden=true;$('#login').hidden=false;$('#lPass').value='';daftar=false;lupa=false;document.querySelectorAll('[data-lihat]').forEach(c=>{c.checked=false;c.dispatchEvent(new Event('change',{bubbles:true}))});setMode()}
-$('#btnOut').addEventListener('click',async()=>{splash(true);$('#splash p').textContent='Keluar…';try{await sb.auth.signOut()}finally{tampilLogin()}});
+const diWeb=/(^|\.)tagaraapp\.com$/.test(location.hostname);
+$('#btnOut').addEventListener('click',async()=>{splash(true);$('#splash p').textContent='Keluar…';let ok=false;try{await sb.auth.signOut();ok=true}catch(x){}finally{if(ok&&diWeb){setTimeout(()=>location.replace('/'),350)}else tampilLogin()}});
 
 function masuk(){const v=$('#view');v.classList.remove('enter');void v.offsetWidth;v.classList.add('enter');clearTimeout(masuk.t);masuk.t=setTimeout(()=>v.classList.remove('enter'),700)}
 // ===== ambil data =====
