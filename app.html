@@ -1,16 +1,17 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme="light" style="color-scheme:light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#00a862">
-<title>Tagara</title>
+<meta name="color-scheme" content="light">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Tagara">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Tagara</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='26' fill='%2300A862'/><path d='M22 26 H72' stroke='white' stroke-width='13' stroke-linecap='round' fill='none'/><path d='M47 26 V60' stroke='white' stroke-width='13' stroke-linecap='round' fill='none'/><path d='M47 60 L58 72 L84 44' stroke='white' stroke-width='13' stroke-linecap='round' stroke-linejoin='round' fill='none'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
@@ -20,8 +21,8 @@
    PICTURE: pita hijau berisi total piutang + meter kuota; di admin, antrean bukti transfer menunggu persetujuan.
    COLOUR and TYPE: putih, tinta #0b0b10, hijau #00a862, merah bata untuk telat; Space Grotesk + Inter.
    LAYOUT: satu kolom maks 720px, menu tab tetap di bawah layar, dialog sebagai lembar bawah. */
-:root{color-scheme:light dark;--bg:light-dark(#f4f6f5,#07130d);--ink:light-dark(#0b0b10,#e9f5ee);--mute:light-dark(#5b6168,#9db3a7);--line:light-dark(#e1e5e3,#1d3328);--card:light-dark(#ffffff,#0c1d14);--green:#00a862;--mist:light-dark(#eafaf2,#0f2a1c);--red:light-dark(#c2361b,#ff7a5c);--redMist:light-dark(#fdeee9,#2a1410);--amber:light-dark(#a86200,#ffb54d);--amberMist:light-dark(#fff4e0,#2a1d08)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:light-dark(#F8FAFC,#07130d);--ink:light-dark(#0b0b10,#e9f5ee);--mute:light-dark(#5b6168,#9db3a7);--line:light-dark(#E2E8F0,#1d3328);--card:light-dark(#FFFFFF,#0c1d14);--green:#00a862;--mist:light-dark(#eafaf2,#0f2a1c);--red:light-dark(#c2361b,#ff7a5c);--redMist:light-dark(#fdeee9,#2a1410);--amber:light-dark(#a86200,#ffb54d);--amberMist:light-dark(#fff4e0,#2a1d08)}
+:root,:root[data-theme]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,.num{font-family:"Space Grotesk",Inter,system-ui,sans-serif;text-wrap:balance}
