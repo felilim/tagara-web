@@ -83,6 +83,50 @@ main{position:relative;z-index:1;overflow-x:clip}
 @media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}.bub{right:-8px}.stk.l{left:-6px}.stk.h{right:-4px}}
 @media(max-width:520px){.stats{grid-template-columns:minmax(0,1fr)}.bub{display:none}}
 
+
+/* hero split two-tone */
+#p-beranda{padding-top:0}
+.herobg{position:relative;z-index:1;background:#fff;color:#0E1F17;padding:clamp(32px,5vw,64px) 0 calc(56px + env(safe-area-inset-bottom));overflow:hidden;margin-bottom:clamp(36px,6vw,64px)}
+.herobg::before{content:"";position:absolute;left:-15%;right:-15%;top:0;height:64%;background:#E6F4EA;border-radius:0 0 50% 50%/0 0 120px 120px}
+.herobg .wrap{position:relative}
+.herobg h1{color:#0E1F17}
+.kicker{display:inline-flex;align-items:center;gap:8px;font:700 13px/1 Inter,sans-serif;letter-spacing:.14em;color:#0B7A4B;background:#fff;border:1px solid #CFE5D8;border-radius:999px;padding:8px 18px}
+.kicker::before{content:"";width:7px;height:7px;border-radius:50%;background:#16B36E}
+.pts{list-style:none;margin:0 0 30px;padding:0;display:grid;gap:10px;max-width:560px}
+.pts li{position:relative;padding-left:32px;font-size:18px;line-height:1.5;color:#3A4D43}
+.pts li::before{content:"";position:absolute;left:0;top:3px;width:22px;height:22px;border-radius:7px;background:#0E8F5B url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E") center/14px no-repeat}
+.herobg .btn.n{background:#0E8F5B;color:#fff}
+.herobg .btn.n:hover{box-shadow:0 12px 30px rgba(14,143,91,.3)}
+.btn.big{min-height:58px;padding:0 32px;font-size:17px}
+.alt{margin-top:14px;font-size:15px;color:#5B6B63}
+.alt a{color:#0B7A4B;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.herobg .small{color:#5B6B63}
+.herobg .note{margin-top:28px}
+.herobg .stats .card{background:#fff;border:1px solid #DCE7E0;box-shadow:0 8px 24px rgba(14,31,23,.06)}
+.herobg .stats .num{color:#0E1F17}.herobg .stats small{color:#5B6B63}
+.herobg .phone{color:var(--ink);box-shadow:0 40px 80px rgba(14,31,23,.28)}
+.herobg .bub{background:#fff;color:#33453C;border:1px solid #DCE7E0;box-shadow:0 18px 40px rgba(14,31,23,.14)}
+.herobg .bub b{color:#0B7A4B}.herobg .bub i{color:#7A8B82}
+.herobg .stk{box-shadow:0 12px 28px rgba(14,31,23,.18)}
+.mbtn{display:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);place-items:center;cursor:pointer}
+.mnav{display:none}
+@media(max-width:640px){
+ nav{flex-wrap:nowrap;justify-content:space-between;gap:10px;padding:10px 0}
+ .brand{font-size:22px}
+ .links{margin-left:auto;flex-wrap:nowrap}
+ .links a[data-go]{display:none}
+ .links .masuk{margin-left:0;padding:9px 16px}
+ .mbtn{display:grid}
+ .mnav:not([hidden]){display:grid;gap:4px;padding:4px 0 14px}
+ .mnav a{color:var(--ink);text-decoration:none;font-weight:600;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.04)}
+ .mnav a[aria-current=page]{color:var(--bg);background:var(--neon)}
+ .herobg::before{height:56%;border-radius:0 0 50% 50%/0 0 60px 60px}
+ .pts li{font-size:16.5px}
+ .cta .btn.big{width:100%}
+ .stage{display:flex;flex-direction:column;align-items:center;margin-bottom:12px}
+ .herobg .bub{display:block;order:2;position:relative;right:auto;bottom:auto;width:min(300px,86%);margin:-34px 0 0 12%;transform:rotate(2deg)}
+ .herobg .stk.l{display:none}
+}
 /* cara kerja */
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .step .n{width:46px;height:46px;border-radius:13px;background:rgba(61,245,160,.12);color:var(--neon);display:grid;place-items:center;font:700 21px "Space Grotesk",sans-serif;margin-bottom:14px}
@@ -163,22 +207,34 @@ dialog#login.closing{animation:lift .3s cubic-bezier(.5,0,.75,0) both}
     <a href="#tanya" data-go="tanya">Tanya jawab</a>
     <a href="app.html" class="masuk" data-login>Masuk</a>
    </div>
+   <button type="button" class="mbtn" id="mbtn" aria-label="Buka menu" aria-expanded="false" aria-controls="mnav"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </nav>
+  <div class="mnav" id="mnav" hidden>
+   <a href="#beranda" data-go="beranda">Beranda</a>
+   <a href="#cara" data-go="cara">Cara kerja</a>
+   <a href="#harga" data-go="harga">Harga</a>
+   <a href="#tanya" data-go="tanya">Tanya jawab</a>
+  </div>
  </div>
 </header>
 
 <main id="main">
  <!-- BERANDA -->
  <section class="page" id="p-beranda" aria-label="Beranda">
+  <div class="herobg">
   <div class="wrap">
    <div class="hero">
     <div>
-     <span class="pill">PENGINGAT TAGIHAN OTOMATIS</span>
+     <span class="kicker">PENGINGAT TAGIHAN OTOMATIS</span>
      <h1>Tagihan bulanan<br>beres sendiri.</h1>
-     <p class="lead">Catat pelanggan tetap sekali. Tiap bulan Tagara membuat tagihannya, mengirim pengingat WhatsApp atas nama usaha kamu, dan pelanggan kirim bukti bayar lewat link. Pengingat berhenti sendiri begitu lunas.</p>
-     <div class="cta"><button type="button" class="btn n" data-login data-mode="daftar">Coba gratis 14 hari</button><a class="btn o" href="tagara.apk">Download untuk Android</a></div>
-     <div class="gp"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3l14 9-14 9z"/></svg>Segera hadir di Google Play</div>
-     <div class="small">Tanpa kartu kredit. Pengguna iPhone: buka versi web lalu "Tambahkan ke Layar Utama".</div>
+     <ul class="pts">
+      <li>Catat pelanggan sekali, tagihannya dibuat sendiri tiap bulan.</li>
+      <li>Pengingat WhatsApp terkirim atas nama usaha kamu.</li>
+      <li>Pelanggan kirim bukti bayar lewat link, pengingat berhenti saat lunas.</li>
+     </ul>
+     <div class="cta"><button type="button" class="btn n big" data-login data-mode="daftar">Coba gratis 14 hari</button></div>
+     <div class="alt">Tanpa kartu kredit · <a href="tagara.apk">Download aplikasi Android</a></div>
+     <div class="small">Pengguna iPhone: buka versi web lalu "Tambahkan ke Layar Utama".</div>
      <div class="stats">
       <div class="card"><div class="num">Tiap bulan</div><small>tagihan dibuat otomatis</small></div>
       <div class="card"><div class="num">Tanpa login</div><small>pelanggan kirim bukti bayar lewat link</small></div>
@@ -201,7 +257,10 @@ dialog#login.closing{animation:lift .3s cubic-bezier(.5,0,.75,0) both}
      </div></div>
     </div>
    </div>
-   <p class="small" style="margin-top:28px">Nama, angka, dan pesan di atas adalah contoh.</p>
+   <p class="small note">Nama, angka, dan pesan di atas adalah contoh.</p>
+  </div>
+  </div>
+  <div class="wrap">
    <div class="card ent" id="kontak" style="margin-top:36px"><div><span class="tag2">JADWALKAN DEMO</span><h3>Mau lihat langsung cara kerja Tagara?</h3><p class="muted">Atur waktu ketemu atau video call, gratis. Kami tunjukkan cara mencatat tagihan, mengatur jadwal pengingat, sampai pelanggan mengirim bukti bayar, lalu bantu siapkan data pelanggan kamu.</p><p class="muted" style="margin-top:8px">Hubungi kami lewat <a style="color:var(--ink);font-weight:700" href="https://wa.me/6281383743259" target="_blank" rel="noopener">WhatsApp</a> atau email <b style="color:var(--ink)">tagaraapp@gmail.com</b></p></div><div class="entb"><a class="btn n" href="https://wa.me/6281383743259?text=Halo%20Tagara%2C%20saya%20mau%20jadwalkan%20demo%20%2F%20ketemuan%20untuk%20lihat%20cara%20kerja%20Tagara" target="_blank" rel="noopener">Atur jadwal via WhatsApp</a><a class="btn o" href="mailto:tagaraapp@gmail.com?subject=Jadwalkan%20demo%20Tagara">Email kami</a></div></div>
   </div>
  </section>
@@ -311,7 +370,7 @@ let cur=null;
 function show(name,animate){
  const next=document.getElementById('p-'+name);if(!next||cur===name)return;
  const prevName=cur,prev=prevName?document.getElementById('p-'+prevName):null;cur=name;
- document.querySelectorAll('.links a[data-go]').forEach(a=>{if(a.dataset.go===name)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ document.querySelectorAll('.links a[data-go],.mnav a[data-go]').forEach(a=>{if(a.dataset.go===name)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  document.title=(name==='beranda'?'Tagara — Tagihan bulanan tertagih otomatis lewat WhatsApp':({cara:'Cara kerja',harga:'Harga',tanya:'Tanya jawab'})[name]+' · Tagara');
  window.scrollTo({top:0,behavior:'instant'in window?'instant':'auto'});
  if(!prev||!animate||reduce.matches||!next.animate){if(prev)prev.classList.remove('on');next.classList.add('on');return}
@@ -321,7 +380,8 @@ function show(name,animate){
  prev.animate([{transform:'none',opacity:1},{transform:`translateX(${-dir*100}%)`,opacity:.3}],{duration:ms,easing:ease}).onfinish=()=>prev.classList.remove('leaving');
  next.animate([{transform:`translateX(${dir*100}%)`,opacity:.3},{transform:'none',opacity:1}],{duration:ms,easing:ease});
 }
-document.addEventListener('click',e=>{const a=e.target.closest('a[data-go]');if(!a)return;e.preventDefault();const n=a.dataset.go;if(n===cur)return;history.pushState({p:n},'',n==='beranda'?location.pathname:'#'+n);show(n,true)});
+const mbtn=document.getElementById('mbtn'),mnav=document.getElementById('mnav');const setM=o=>{mnav.hidden=!o;mbtn.setAttribute('aria-expanded',String(o));mbtn.setAttribute('aria-label',o?'Tutup menu':'Buka menu')};mbtn.addEventListener('click',()=>setM(mnav.hidden));
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-go]');if(!a)return;setM(false);e.preventDefault();const n=a.dataset.go;if(n===cur)return;history.pushState({p:n},'',n==='beranda'?location.pathname:'#'+n);show(n,true)});
 addEventListener('popstate',()=>show(pageOf(location.hash),true));
 show(pageOf(location.hash),false);
 
